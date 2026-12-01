@@ -1,40 +1,37 @@
 <?php
 
 /** @var string|null $message */
+/** @var string|null $username */
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Support\View $view */
 
+use App\Helpers\Ui;
+
 $view->setLayout('auth');
+Ui::setTitle('Prihlásenie');
 ?>
+<div class="auth-card">
+    <h1>Vitaj späť</h1>
+    <p class="auth-lead">Prihlás sa a pokračuj v plánovaní svojho týždňa.</p>
 
-<div class="container">
-    <div class="row">
-        <div class="col-sm-9 col-md-7 col-lg-5 mx-auto">
-            <div class="card card-signin my-5">
-                <div class="card-body">
-                    <h5 class="card-title text-center">Username</h5>
-                    <div class="text-center text-danger mb-3">
-                        <?= e($message ?? null) ?>
-                    </div>
-                    <form class="form-signin" method="post" action="<?= $link->url("login") ?>">
-                        <div class="form-label-group mb-3">
-                            <label for="username" class="form-label">Username</label>
-                            <input name="username" type="text" id="username" class="form-control" placeholder="Username"
-                                   required autofocus>
-                        </div>
+    <?php if (!empty($message)): ?>
+        <div class="flash flash-danger" role="alert"><i class="bi bi-exclamation-circle"></i> <span><?= e($message) ?></span></div>
+    <?php endif; ?>
 
-                        <div class="form-label-group mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input name="password" type="password" id="password" class="form-control"
-                                   placeholder="Password" required>
-                        </div>
-                        <div class="text-center">
-                            <button class="btn btn-primary" type="submit" name="submit">Log in
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <form method="post" action="<?= $link->url('auth.login') ?>">
+        <div class="mb-3">
+            <label for="username" class="form-label">Používateľské meno</label>
+            <input name="username" type="text" id="username" class="form-control" value="<?= e($username ?? '') ?>"
+                   autocomplete="username" required autofocus>
         </div>
-    </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Heslo</label>
+            <input name="password" type="password" id="password" class="form-control" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-brand w-100" type="submit" name="submit">Prihlásiť sa</button>
+    </form>
+
+    <p class="auth-switch">Ešte nemáš účet? <a href="<?= $link->url('auth.register') ?>" class="link-brand">Zaregistruj sa</a></p>
+    <p class="auth-hint">Ukážkový účet: <code>martina</code> / <code>martina123</code></p>
 </div>
+<a class="auth-back" href="<?= $link->url('recipe.index') ?>"><i class="bi bi-arrow-left"></i> Späť na recepty</a>

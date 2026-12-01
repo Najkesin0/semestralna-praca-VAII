@@ -23,10 +23,33 @@ class RecipeController extends AppController
     private const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
     private const IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
 
+    /**
+     * Oprávnenia:
+     *  - index, show          … ktokoľvek (aj neprihlásený)
+     *  - mine, create          … prihlásený používateľ
+     *  - save                  … prihlásený; pri úprave existujúceho receptu len autor alebo admin
+     *  - edit, delete          … len autor receptu alebo administrátor
+     *  - save, delete          … len metódou POST
+     */
     public function authorize(Request $request, string $action): bool
     {
-        // Prehliadanie receptov je verejné, ostatné akcie vyžadujú prihlásenie
-        return in_array($action, ['index', 'show'], true) || $this->user->isLoggedIn();
+        switch ($action) {
+            case 'index':
+            case 'show':
+                return true;
+            case 'mine':
+            case 'create':
+                return $this->requireLogin($request);
+            case 'edit':
+                return $this->requireLogin($request) && $this->canManageId((int)$request->get('id'));
+            case 'save':
+                $id = (int)$request->post('id');
+                return $this->requireLogin($request) && $request->isPost() && ($id === 0 || $this->canManageId($id));
+            case 'delete':
+                return $this->requireLogin($request) && $request->isPost() && $this->canManageId((int)$request->post('id'));
+            default:
+                return false;
+        }
     }
 
     /**
@@ -357,30 +380,39 @@ class RecipeController extends AppController
             $this->flash('Recept „' . $title . '“ bol zmazaný.');
         }
 
-        return $this->redirect($this->url('recipe.mine'));
+        return $this->redirectBack($request, $this->url('recipe.mine'));
     }
 
     /**
-     * Recept, ktorý patrí prihlásenému používateľovi; inak null + chybová správa.
+     * Recept, ktorý smie prihlásený používateľ spravovať (druhá poistka popri authorize()).
      */
     private function findOwnRecipe(int $id): ?Recipe
     {
         $recipe = Recipe::getOne($id);
-        if ($recipe === null || !$this->canManage($recipe)) {
-            $this->flash('Tento recept nemôžeš upravovať – patrí inému používateľovi alebo neexistuje.', 'danger');
-            return null;
+        if ($recipe === null) {
+            throw new HttpException(404, 'Recept sa nenašiel.');
+        }
+        if (!$this->canManage($recipe)) {
+            throw new HttpException(403);
         }
         return $recipe;
     }
 
     /**
-     * Recept môže upravovať / mazať jeho autor alebo správca (používateľ „admin“).
+     * Recept môže upravovať / mazať jeho autor alebo administrátor.
      */
     private function canManage(Recipe $recipe): bool
     {
-        $identity = $this->user->getIdentity();
-        $isAdmin = $identity !== null && method_exists($identity, 'getUsername') && $identity->getUsername() === 'admin';
-        return $isAdmin || $recipe->isOwnedBy($this->userId());
+        return $this->isAdmin() || $recipe->isOwnedBy($this->userId());
+    }
+
+    /**
+     * Pre authorize(): neexistujúci recept prepustíme ďalej, aby akcia vrátila 404 (nie 403).
+     */
+    private function canManageId(int $id): bool
+    {
+        $recipe = Recipe::getOne($id);
+        return $recipe === null || $this->canManage($recipe);
     }
 
     private static function uploadDir(): string

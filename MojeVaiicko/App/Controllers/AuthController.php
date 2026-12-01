@@ -3,71 +3,118 @@
 namespace App\Controllers;
 
 use App\Configuration;
-use Exception;
-use Framework\Core\BaseController;
+use App\Core\AppController;
+use App\Models\User;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
-use Framework\Http\Responses\ViewResponse;
 
 /**
- * Class AuthController
- *
- * This controller handles authentication actions such as login, logout, and redirection to the login page. It manages
- * user sessions and interactions with the authentication system.
- *
- * @package App\Controllers
+ * Prihlásenie, registrácia a odhlásenie.
  */
-class AuthController extends BaseController
+class AuthController extends AppController
 {
     /**
-     * Redirects to the login page.
-     *
-     * This action serves as the default landing point for the authentication section of the application, directing
-     * users to the login URL specified in the configuration.
-     *
-     * @return Response The response object for the redirection to the login page.
+     * Prihlásenie a registrácia sú prístupné každému (prihláseného presmerujú preč),
+     * odhlásenie len prihlásenému používateľovi.
      */
+    public function authorize(Request $request, string $action): bool
+    {
+        return match ($action) {
+            'index', 'login', 'register' => true,
+            'logout' => $this->user->isLoggedIn(),
+            default => false,
+        };
+    }
+
     public function index(Request $request): Response
     {
         return $this->redirect(Configuration::LOGIN_URL);
     }
 
-    /**
-     * Authenticates a user and processes the login request.
-     *
-     * This action handles user login attempts. If the login form is submitted, it attempts to authenticate the user
-     * with the provided credentials. Upon successful login, the user is redirected to the admin dashboard.
-     * If authentication fails, an error message is displayed on the login page.
-     *
-     * @return Response The response object which can either redirect on success or render the login view with
-     *                  an error message on failure.
-     * @throws Exception If the parameter for the URL generator is invalid throws an exception.
-     */
     public function login(Request $request): Response
     {
-        $logged = null;
-        if ($request->hasValue('submit')) {
-            $logged = $this->app->getAuthenticator()->login($request->value('username'), $request->value('password'));
-            if ($logged) {
-                return $this->redirect($this->url("admin.index"));
+        if ($this->user->isLoggedIn()) {
+            return $this->redirect($this->url('recipe.index'));
+        }
+
+        $message = null;
+        $username = trim((string)$request->post('username'));
+        if ($request->isPost()) {
+            if ($this->app->getAuthenticator()->login($username, (string)$request->post('password'))) {
+                $this->flash('Vitaj späť, ' . $this->app->getAuthenticator()->getUser()->getName() . '!');
+                return $this->redirectAfterLogin();
+            }
+            $message = 'Nesprávne používateľské meno alebo heslo.';
+        }
+
+        return $this->html(compact('message', 'username'));
+    }
+
+    public function register(Request $request): Response
+    {
+        if ($this->user->isLoggedIn()) {
+            return $this->redirect($this->url('recipe.index'));
+        }
+
+        $errors = [];
+        $values = ['name' => '', 'username' => ''];
+
+        if ($request->isPost()) {
+            $values['name'] = trim((string)$request->post('name'));
+            $values['username'] = trim((string)$request->post('username'));
+            $password = (string)$request->post('password');
+            $passwordAgain = (string)$request->post('password_again');
+
+            if (mb_strlen($values['name']) < 2 || mb_strlen($values['name']) > 100) {
+                $errors['name'] = 'Zadaj meno (2 – 100 znakov).';
+            }
+            if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $values['username'])) {
+                $errors['username'] = 'Používateľské meno môže obsahovať len písmená bez diakritiky, čísla a . _ - (3 – 50 znakov).';
+            } elseif (User::findByUsername($values['username']) !== null) {
+                $errors['username'] = 'Toto používateľské meno je už obsadené.';
+            }
+            if (mb_strlen($password) < 6) {
+                $errors['password'] = 'Heslo musí mať aspoň 6 znakov.';
+            } elseif ($password !== $passwordAgain) {
+                $errors['password_again'] = 'Heslá sa nezhodujú.';
+            }
+
+            if ($errors === []) {
+                $newUser = new User();
+                $newUser->setName($values['name']);
+                $newUser->setUsername($values['username']);
+                $newUser->setPassword($password); // uloží sa len hash (password_hash)
+                $newUser->setRole(User::ROLE_USER); // registráciou vzniká vždy bežný používateľ
+                $newUser->setPlanServings(2);
+                $newUser->setCreatedAt(date('Y-m-d H:i:s'));
+                $newUser->save();
+
+                $this->app->getAuthenticator()->login($values['username'], $password);
+                $this->flash('Účet je vytvorený. Vitaj v SmartRecipe Hub, ' . $values['name'] . '!');
+                return $this->redirectAfterLogin();
             }
         }
 
-        $message = $logged === false ? 'Bad username or password' : null;
-        return $this->html(compact("message"));
+        return $this->html(compact('errors', 'values'));
     }
 
-    /**
-     * Logs out the current user.
-     *
-     * This action terminates the user's session and redirects them to a view. It effectively clears any authentication
-     * tokens or session data associated with the user.
-     *
-     * @return ViewResponse The response object that renders the logout view.
-     */
     public function logout(Request $request): Response
     {
         $this->app->getAuthenticator()->logout();
-        return $this->html();
+        return $this->redirect($this->url('recipe.index'));
+    }
+
+    /**
+     * Po prihlásení vráti používateľa na stránku, ktorú chcel pôvodne otvoriť (ak ju poznáme).
+     */
+    private function redirectAfterLogin(): Response
+    {
+        $target = $_SESSION[self::AFTER_LOGIN_KEY] ?? null;
+        unset($_SESSION[self::AFTER_LOGIN_KEY]);
+        if (is_string($target) && str_starts_with($target, '?') && !str_contains($target, 'c=auth')
+            && !preg_match('/[\r\n]/', $target)) {
+            return $this->redirect($target);
+        }
+        return $this->redirect($this->url('recipe.index'));
     }
 }

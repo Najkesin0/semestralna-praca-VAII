@@ -14,6 +14,7 @@ $active = match (true) {
     $controller === 'favorite' => 'favorite',
     $controller === 'recipe' && in_array($action, ['mine', 'create', 'edit', 'save'], true) => 'mine',
     $controller === 'review' => 'review',
+    $controller === 'admin' => 'admin',
     default => 'recipe',
 };
 $identity = $user->getIdentity();
@@ -84,15 +85,23 @@ $navItems = [
                         <i class="bi bi-chevron-down"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><span class="dropdown-item-text small text-muted">Prihlásený ako <strong><?= e($identity->getUsername()) ?></strong></span></li>
+                        <li><span class="dropdown-item-text small text-muted">Prihlásený ako <strong><?= e($identity->getUsername()) ?></strong>
+                            <?php if ($identity->isAdmin()): ?><br><span class="tag tag-orange mt-1">Administrátor</span><?php endif; ?></span></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item" href="<?= $link->url('recipe.mine') ?>"><i class="bi bi-journal-text"></i> Moje recepty</a></li>
                         <li><a class="dropdown-item" href="<?= $link->url('recipe.create') ?>"><i class="bi bi-plus-lg"></i> Pridať recept</a></li>
                         <li><a class="dropdown-item" href="<?= $link->url('favorite.index') ?>"><i class="bi bi-heart"></i> Obľúbené</a></li>
                         <li><a class="dropdown-item" href="<?= $link->url('plan.index') ?>"><i class="bi bi-calendar3"></i> Môj plán</a></li>
                         <li><a class="dropdown-item" href="<?= $link->url('review.index') ?>"><i class="bi bi-star"></i> Hodnotenia</a></li>
+                        <?php if ($identity->isAdmin()): ?>
+                            <li><a class="dropdown-item" href="<?= $link->url('admin.index') ?>"><i class="bi bi-shield-lock"></i> Správa</a></li>
+                        <?php endif; ?>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="<?= $link->url('auth.logout') ?>"><i class="bi bi-box-arrow-right"></i> Odhlásiť sa</a></li>
+                        <li>
+                            <form method="post" action="<?= $link->url('auth.logout') ?>" class="m-0">
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Odhlásiť sa</button>
+                            </form>
+                        </li>
                     </ul>
                 </div>
             <?php else: ?>
