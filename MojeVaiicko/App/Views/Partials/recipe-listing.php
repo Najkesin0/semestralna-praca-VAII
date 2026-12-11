@@ -33,9 +33,6 @@ $ownerActions = $ownerActions ?? false;
     <?php if ($actionName !== 'index'): ?>
         <input type="hidden" name="a" value="<?= e($actionName) ?>">
     <?php endif; ?>
-    <?php if ($query->category !== ''): ?>
-        <input type="hidden" name="category" value="<?= e($query->category) ?>">
-    <?php endif; ?>
 
     <div class="search-bar">
         <label class="search-field">
@@ -50,10 +47,14 @@ $ownerActions = $ownerActions ?? false;
 </form>
 
     <div class="listing-layout">
+        <?php // skryté pole je vnútri časti, ktorú AJAX vymieňa – vždy zodpovedá aktuálnej kategórii ?>
+        <?php if ($query->category !== ''): ?>
+            <input type="hidden" name="category" form="recipe-filters" value="<?= e($query->category) ?>">
+        <?php endif; ?>
         <aside class="filters" aria-label="Filtre">
             <div class="filters-head">
                 <h2>Filtre</h2>
-                <a href="<?= $link->url($route) ?>" class="link-brand small">Vymazať</a>
+                <a href="<?= $link->url($route) ?>" class="link-brand small" data-ajax-link data-ajax-reset>Vymazať</a>
             </div>
 
             <h3 class="filters-label">Kategórie</h3>
@@ -65,7 +66,7 @@ $ownerActions = $ownerActions ?? false;
                     $url = $link->url($route, $query->params(['category' => $value ?: null, 'page' => null]));
                     ?>
                     <li>
-                        <a href="<?= $url ?>" class="<?= $isActive ? 'active' : '' ?>">
+                        <a href="<?= $url ?>" class="<?= $isActive ? 'active' : '' ?>" data-ajax-link>
                             <span><?= e($label) ?></span>
                             <span class="count"><?= $categoryCounts[$value] ?? 0 ?></span>
                         </a>
@@ -99,7 +100,7 @@ $ownerActions = $ownerActions ?? false;
         </aside>
 
         <section class="listing-results" aria-labelledby="listing-title">
-            <div class="results-head">
+            <div class="results-head" aria-live="polite">
                 <h2 id="listing-title"><?= e($listTitle) ?>
                     <span class="muted-count"><?= $total ?> <?= Ui::plural($total, 'recept', 'recepty', 'receptov') ?></span>
                 </h2>
@@ -119,7 +120,7 @@ $ownerActions = $ownerActions ?? false;
                     <h3><?= e($query->hasActiveFilters() ? 'Nič sme nenašli' : $emptyTitle) ?></h3>
                     <p><?= e($query->hasActiveFilters() ? 'Skús zmeniť filtre alebo hľadaný výraz.' : $emptyText) ?></p>
                     <?php if ($query->hasActiveFilters()): ?>
-                        <a href="<?= $link->url($route) ?>" class="btn btn-light-outline">Zrušiť filtre</a>
+                        <a href="<?= $link->url($route) ?>" class="btn btn-light-outline" data-ajax-link data-ajax-reset>Zrušiť filtre</a>
                     <?php elseif (!empty($emptyAction)): ?>
                         <?= $emptyAction ?>
                     <?php endif; ?>
@@ -144,17 +145,17 @@ $ownerActions = $ownerActions ?? false;
                         ?>
                         <?php if ($current > 1): ?>
                             <a href="<?= $link->url($route, $query->params(['page' => $current - 1 > 1 ? $current - 1 : null])) ?>"
-                               class="pager-arrow" aria-label="Predchádzajúca strana"><i class="bi bi-chevron-left"></i></a>
+                               class="pager-arrow" aria-label="Predchádzajúca strana" data-ajax-link><i class="bi bi-chevron-left"></i></a>
                         <?php endif; ?>
                         <?php foreach ($pages as $p): ?>
                             <?php if ($p - $prev > 1): ?><span class="pager-dots">…</span><?php endif; ?>
                             <a href="<?= $link->url($route, $query->params(['page' => $p > 1 ? $p : null])) ?>"
-                               class="<?= $p === $current ? 'active' : '' ?>" <?= $p === $current ? 'aria-current="page"' : '' ?>><?= $p ?></a>
+                               class="<?= $p === $current ? 'active' : '' ?>" <?= $p === $current ? 'aria-current="page"' : '' ?> data-ajax-link><?= $p ?></a>
                             <?php $prev = $p; ?>
                         <?php endforeach; ?>
                         <?php if ($current < $pageCount): ?>
                             <a href="<?= $link->url($route, $query->params(['page' => $current + 1])) ?>"
-                               class="pager-arrow" aria-label="Ďalšia strana"><i class="bi bi-chevron-right"></i></a>
+                               class="pager-arrow" aria-label="Ďalšia strana" data-ajax-link><i class="bi bi-chevron-right"></i></a>
                         <?php endif; ?>
                     </nav>
                 <?php endif; ?>

@@ -530,6 +530,11 @@ a:hover { color: var(--brand); }
 .main-container .btn-success { background: var(--brand); border-color: var(--brand); }
 .main-container form.mt-3 { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; max-width: 640px; }
 
+/* ---------------------------------------------------------------- stav načítavania (AJAX) */
+
+.listing-layout.is-loading .listing-results { opacity: .45; pointer-events: none; transition: opacity .15s; }
+.plan-item.is-removing { opacity: .4; pointer-events: none; }
+
 /* ---------------------------------------------------------------- hodnotenia */
 
 .narrow-page { max-width: 760px; }

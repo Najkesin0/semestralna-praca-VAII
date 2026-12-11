@@ -80,7 +80,11 @@ class PlanController extends AppController
 
         if ($recipe === null || $date === false || !in_array($mealType, MealPlan::MEAL_TYPES, true)
             || $servings < 1 || $servings > 20) {
-            $this->flash('Recept sa nepodarilo pridať do plánu – skontroluj deň, jedlo a počet porcií.', 'danger');
+            $message = 'Recept sa nepodarilo pridať do plánu – skontroluj deň, jedlo a počet porcií.';
+            if ($request->isAjax()) {
+                return $this->json(['ok' => false, 'message' => $message])->setStatusCode(422);
+            }
+            $this->flash($message, 'danger');
             return $this->redirectBack($request, $this->url('plan.index'));
         }
 
@@ -97,7 +101,11 @@ class PlanController extends AppController
         $entry->save();
 
         $when = Ui::dayName($date) . ' ' . $date->format('j. n.') . ' · ' . mb_strtolower(Ui::MEAL_LABELS[$mealType]);
-        $this->flash(($replaced ? 'Jedlo v pláne bolo nahradené: ' : 'Pridané do plánu: ') . $recipe->getTitle() . ' (' . $when . ').');
+        $message = ($replaced ? 'Jedlo v pláne bolo nahradené: ' : 'Pridané do plánu: ') . $recipe->getTitle() . ' (' . $when . ').';
+        if ($request->isAjax()) {
+            return $this->json(['ok' => true, 'message' => $message, 'id' => $entry->getId()]);
+        }
+        $this->flash($message);
 
         return $this->redirectBack($request, $this->url('plan.index', ['week' => $date->format('Y-m-d')]));
     }
@@ -112,7 +120,12 @@ class PlanController extends AppController
         if ($entry !== null && $entry->getUserId() === $this->userId()) {
             $week = $entry->getPlanDate();
             $entry->delete();
+            if ($request->isAjax()) {
+                return $this->json(['ok' => true, 'message' => 'Jedlo bolo odstránené z plánu.']);
+            }
             $this->flash('Jedlo bolo odstránené z plánu.');
+        } elseif ($request->isAjax()) {
+            return $this->json(['ok' => false, 'message' => 'Toto jedlo už v pláne nie je.'])->setStatusCode(404);
         }
         return $this->redirect($this->url('plan.index', $week ? ['week' => $week] : []));
     }

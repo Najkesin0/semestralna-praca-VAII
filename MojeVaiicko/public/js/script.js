@@ -8,10 +8,12 @@ document.addEventListener('DOMContentLoaded', () => {
     initConfirmForms();
     initAutosubmit();
     initFavorites();
+    initListingAjax();
     initDetailTools();
     initServingsStepper();
     initPlanPicker();
-    initShoppingList();
+    initPlanAjax();
+    initShoppingList(document.querySelector('[data-shopping]'));
     initRecipeForm();
 });
 
@@ -36,6 +38,29 @@ function formatAmount(value) {
 function plural(n, one, few, many) {
     if (n === 1) return one;
     return n >= 2 && n <= 4 ? few : many;
+}
+
+/**
+ * Načíta stránku cez AJAX a vráti ju ako HTML dokument (na výmenu časti obsahu bez obnovenia stránky).
+ */
+async function fetchDocument(url) {
+    const response = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
+}
+
+/**
+ * Odošle formulár metódou POST cez AJAX a vráti JSON odpoveď servera.
+ */
+async function postForm(form) {
+    const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: {'X-Requested-With': 'XMLHttpRequest'},
+    });
+    const data = await response.json().catch(() => null);
+    if (data === null) throw new Error('HTTP ' + response.status);
+    return data;
 }
 
 function storageGet(key, fallback) {
@@ -67,33 +92,38 @@ function initFlash() {
 /* ---------------------------------------------------------------- potvrdenie pred mazaním */
 
 function initConfirmForms() {
-    document.querySelectorAll('form[data-confirm]').forEach(form => {
-        form.addEventListener('submit', event => {
-            if (!window.confirm(form.dataset.confirm)) {
-                event.preventDefault();
-            }
-        });
-    });
+    // Delegované na document (capture), aby fungovalo aj pre obsah načítaný cez AJAX
+    // a aby sa potvrdenie vyhodnotilo skôr než ďalšie AJAX handlery
+    document.addEventListener('submit', event => {
+        const form = event.target.closest('form[data-confirm]');
+        if (form && !window.confirm(form.dataset.confirm)) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    }, true);
 }
 
 /* ---------------------------------------------------------------- filtre: odoslanie pri zmene */
 
 function initAutosubmit() {
-    document.querySelectorAll('form[data-autosubmit]').forEach(form => {
-        // form.elements obsahuje aj polia mimo formulára pripojené cez atribút form="…"
-        [...form.elements].forEach(field => {
-            if (field.matches('select, input[type="checkbox"], input[type="radio"]')) {
-                field.addEventListener('change', () => form.requestSubmit ? form.requestSubmit() : form.submit());
-            }
-        });
+    // field.form vráti aj formulár pripojený cez atribút form="…"
+    document.addEventListener('change', event => {
+        const field = event.target;
+        if (!field.matches('select, input[type="checkbox"], input[type="radio"]')) return;
+        const form = field.form;
+        if (form && form.matches('[data-autosubmit]')) {
+            form.requestSubmit ? form.requestSubmit() : form.submit();
+        }
     });
 }
 
 /* ---------------------------------------------------------------- obľúbené (AJAX) */
 
 function initFavorites() {
-    document.querySelectorAll('form[data-favorite-form]').forEach(form => {
-        form.addEventListener('submit', async event => {
+    document.addEventListener('submit', async event => {
+        const form = event.target.closest('form[data-favorite-form]');
+        if (!form) return;
+        {
             event.preventDefault();
             const button = form.querySelector('button');
             button.disabled = true;
@@ -122,8 +152,76 @@ function initFavorites() {
             } finally {
                 button.disabled = false;
             }
-        });
+        }
     });
+}
+
+/* ---------------------------------------------------------------- recepty: filtrovanie a stránkovanie (AJAX) */
+
+/**
+ * Filtre, vyhľadávanie, triedenie a stránkovanie zoznamu receptov bez obnovenia stránky.
+ * Server vráti celú stránku, z nej vymeníme len bočný panel a výsledky; adresa sa aktualizuje cez History API,
+ * takže fungujú aj tlačidlá Späť / Ďalej a odkaz sa dá zdieľať.
+ */
+function initListingAjax() {
+    const form = document.getElementById('recipe-filters');
+    if (!form) return;
+    const searchInput = form.querySelector('input[name="q"]');
+    let controller = null;
+    let typingTimer = null;
+
+    const load = async (url, {push = true, scroll = false} = {}) => {
+        const layout = document.querySelector('.listing-layout');
+        layout.classList.add('is-loading');
+        controller?.abort();
+        controller = new AbortController();
+        try {
+            const response = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}, signal: controller.signal});
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const fresh = doc.querySelector('.listing-layout');
+            if (!fresh) throw new Error('Chýba obsah');
+            layout.replaceWith(fresh);
+            // vyhľadávacie pole aktualizujeme len ak v ňom používateľ práve nepíše
+            const freshQuery = doc.querySelector('#recipe-filters input[name="q"]');
+            if (freshQuery && document.activeElement !== searchInput) searchInput.value = freshQuery.value;
+            if (push) history.pushState({listing: true}, '', url);
+            if (scroll) fresh.scrollIntoView({behavior: 'smooth', block: 'start'});
+        } catch (e) {
+            if (e.name !== 'AbortError') window.location.href = url; // záložné riešenie
+        }
+    };
+
+    const formUrl = () => {
+        const params = new URLSearchParams();
+        for (const [key, value] of new FormData(form)) {
+            if (value !== '' && !(key === 'sort' && value === 'odporucane')) params.append(key, value);
+        }
+        return '?' + params.toString();
+    };
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        clearTimeout(typingTimer);
+        load(formUrl());
+    });
+
+    // Priebežné vyhľadávanie počas písania (s oneskorením, aby sme neposielali požiadavku po každom znaku)
+    searchInput.addEventListener('input', () => {
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => load(formUrl()), 400);
+    });
+
+    // Kategórie, stránkovanie a „Vymazať“ sú odkazy – zachytíme ich a načítame cez AJAX
+    document.addEventListener('click', event => {
+        const link = event.target.closest('a[data-ajax-link]');
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        if (link.hasAttribute('data-ajax-reset')) searchInput.value = '';
+        load(link.getAttribute('href'), {scroll: link.closest('.pager') !== null});
+    });
+
+    window.addEventListener('popstate', () => load(window.location.search || '?', {push: false}));
 }
 
 function updateFavoriteButton(form, isFavorite) {
@@ -243,18 +341,69 @@ function initPlanPicker() {
         });
     });
 
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
         if (!form.querySelector('input[name="recipe_id"]:checked')) {
-            event.preventDefault();
             showToast('Vyber recept, ktorý chceš pridať');
+            return;
+        }
+        const submit = form.querySelector('button[type="submit"]');
+        submit.disabled = true;
+        try {
+            const data = await postForm(form);
+            if (!data.ok) {
+                showToast(data.message || 'Recept sa nepodarilo pridať');
+                return;
+            }
+            bootstrap.Modal.getInstance(modal)?.hide();
+            form.querySelector('input[name="recipe_id"]:checked').checked = false;
+            await refreshPlan();
+            showToast(data.message);
+        } catch (e) {
+            form.submit(); // záložné riešenie bez AJAX-u
+        } finally {
+            submit.disabled = false;
         }
     });
 }
 
+/* ---------------------------------------------------------------- Môj plán: odstránenie jedla a obnovenie plánu (AJAX) */
+
+function initPlanAjax() {
+    if (!document.querySelector('.plan-main')) return;
+
+    document.addEventListener('submit', async event => {
+        const form = event.target.closest('.plan-item-remove');
+        if (!form) return;
+        event.preventDefault();
+        const item = form.closest('.plan-item');
+        item.classList.add('is-removing');
+        try {
+            const data = await postForm(form);
+            if (!data.ok) throw new Error(data.message);
+            await refreshPlan();
+            showToast(data.message);
+        } catch (e) {
+            form.submit();
+        }
+    });
+}
+
+/**
+ * Znova načíta aktuálny týždeň a vymení mriežku plánu aj nákupný zoznam (prepočítaný na serveri).
+ */
+async function refreshPlan() {
+    const doc = await fetchDocument(window.location.href);
+    const freshMain = doc.querySelector('.plan-main');
+    const freshShopping = doc.querySelector('[data-shopping]');
+    document.querySelector('.plan-main').replaceWith(freshMain);
+    document.querySelector('[data-shopping]').replaceWith(freshShopping);
+    initShoppingList(freshShopping);
+}
+
 /* ---------------------------------------------------------------- Môj plán: nákupný zoznam */
 
-function initShoppingList() {
-    const box = document.querySelector('[data-shopping]');
+function initShoppingList(box) {
     if (!box) return;
 
     const storageKey = 'smartrecipe-shopping-' + box.dataset.shopping;
@@ -396,7 +545,10 @@ function initShoppingList() {
         document.body.classList.add('print-shopping');
         window.print();
     });
-    window.addEventListener('afterprint', () => document.body.classList.remove('print-shopping'));
+    if (!initShoppingList.printBound) {
+        window.addEventListener('afterprint', () => document.body.classList.remove('print-shopping'));
+        initShoppingList.printBound = true;
+    }
 }
 
 /* ---------------------------------------------------------------- formulár receptu */
