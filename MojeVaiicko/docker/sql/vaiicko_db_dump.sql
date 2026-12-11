@@ -2,6 +2,7 @@
 -- Obsahuje štruktúru aj dáta vrátane testovacích používateľov (heslá sú uložené ako bcrypt hash).
 -- Testovacie účty: admin / admin123 (admin), martina / martina123 (user), jakub / jakub123 (user),
 --                  smartrecipe / smartrecipe-team (user)
+-- Ukážkový plán jedál používateľky martina je na týždeň 7. – 13. 12. 2026.
 
 /*M!999999\- enable the sandbox mode */ 
 -- MariaDB dump 10.19  Distrib 10.11.14-MariaDB, for debian-linux-gnu (x86_64)
@@ -203,15 +204,15 @@ CREATE TABLE `meal_plans` (
 
 LOCK TABLES `meal_plans` WRITE;
 /*!40000 ALTER TABLE `meal_plans` DISABLE KEYS */;
-INSERT INTO `meal_plans` VALUES (1,2,2,'2026-11-30','ranajky',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (2,2,5,'2026-11-30','obed',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (3,2,4,'2026-11-30','vecera',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (4,2,6,'2026-12-01','ranajky',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (5,2,1,'2026-12-01','obed',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (6,2,3,'2026-12-01','vecera',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (7,2,2,'2026-12-02','ranajky',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (8,2,1,'2026-12-03','obed',2,'2026-12-01 20:44:56');
-INSERT INTO `meal_plans` VALUES (9,2,2,'2026-12-04','ranajky',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (1,2,2,'2026-12-07','ranajky',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (2,2,5,'2026-12-07','obed',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (3,2,4,'2026-12-07','vecera',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (4,2,6,'2026-12-08','ranajky',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (5,2,1,'2026-12-08','obed',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (6,2,3,'2026-12-08','vecera',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (7,2,2,'2026-12-09','ranajky',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (8,2,1,'2026-12-10','obed',2,'2026-12-01 20:44:56');
+INSERT INTO `meal_plans` VALUES (9,2,2,'2026-12-11','ranajky',2,'2026-12-01 20:44:56');
 /*!40000 ALTER TABLE `meal_plans` ENABLE KEYS */;
 UNLOCK TABLES;
 

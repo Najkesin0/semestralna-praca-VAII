@@ -105,3 +105,54 @@ Rozširujúca funkcionalita:
 - Napojenie na externé API pre automatické doťahovanie nutričných hodnôt surovín
 - Úprava množstva ingrediencií priamo v tabuľke bez opätovného načítania stránky
 - Pokročilá klientska validácia formulárov využívajúca JavaScript framework
+
+## Spustenie
+1. V priečinku `MojeVaiicko/docker` spusti `docker compose up -d`.
+2. Databáza sa naplní z dumpu `MojeVaiicko/docker/sql/vaiicko_db_dump.sql`. Skript sa spúšťa len pri prvom vytvorení
+   databázy – ak už kontajner existoval, treba ho vytvoriť nanovo: `docker compose down -v` a znova `docker compose up -d`.
+3. Aplikácia beží na [http://localhost/](http://localhost/), Adminer na [http://localhost:8080/](http://localhost:8080/).
+
+## Testovacie účty
+
+Všetky heslá sú len testovacie. V databáze sú uložené výhradne ako bcrypt hash (`password_hash()` / `password_verify()`).
+
+| Prihlasovacie meno | Heslo              | Rola                             | Na čo sa hodí pri testovaní |
+|--------------------|--------------------|----------------------------------|-----------------------------|
+| `admin`            | `admin123`         | Administrátor (`admin`)          | Stránka Správa, úprava a mazanie ľubovoľného receptu a hodnotenia, zmena rolí a mazanie používateľov |
+| `martina`          | `martina123`       | Registrovaný používateľ (`user`) | Má 2 vlastné recepty, 5 obľúbených, naplánovaný týždeň 7. – 13. 12. 2026 a 2 vlastné hodnotenia |
+| `jakub`            | `jakub123`         | Registrovaný používateľ (`user`) | Druhý bežný používateľ – overenie, že nemôže meniť Martinine recepty a hodnotenia |
+| `smartrecipe`      | `smartrecipe-team` | Registrovaný používateľ (`user`) | Autor ukážkových receptov („Od tímu SmartRecipe“) |
+
+Neprihlásený návštevník (rola *Hosť*) nepotrebuje účet. Nový účet s rolou `user` sa dá vytvoriť cez **Registráciu** (`?c=auth&a=register`).
+
+## Autentifikácia a autorizácia
+
+- Prihlasovanie využíva mechanizmus frameworku Vaííčko: `App\Auth\DbAuthenticator` rozširuje `SessionAuthenticator`
+  a overuje meno a heslo voči tabuľke `users` (nastavené v `App\Configuration::AUTH_CLASS`). Po prihlásení sa
+  vygeneruje nové ID session. Odhlásenie je v menu používateľa vpravo hore.
+- Oprávnenia kontroluje každý kontrolér v metóde `authorize()` **na serveri pri každej požiadavke**, takže platia aj pri
+  priamom zadaní URL. Neprihláseného framework presmeruje na prihlásenie (po prihlásení sa vráti na pôvodnú stránku),
+  prihlásený používateľ bez oprávnenia dostane chybu **403**.
+- Operácie, ktoré menia dáta (uloženie, mazanie, obľúbené, plán, zmena roly, odhlásenie), sú povolené len metódou POST.
+- Rola sa overuje v databáze, takže odobratie práv administrátorom platí okamžite.
+
+| Časť / operácia | Hosť | Používateľ (`user`) | Administrátor (`admin`) |
+|---|:-:|:-:|:-:|
+| Recepty, detail receptu, zoznam hodnotení | ✔ | ✔ | ✔ |
+| Prihlásenie, registrácia | ✔ | – | – |
+| Môj plán, Obľúbené (každý vidí a mení len svoje) | – | ✔ | ✔ |
+| Moje recepty, pridanie receptu | – | ✔ | ✔ |
+| Úprava / zmazanie receptu | – | len vlastného | ✔ všetkých |
+| Pridanie hodnotenia (raz na recept, autor = prihlásený účet) | – | ✔ | ✔ |
+| Úprava / zmazanie hodnotenia | – | len vlastného | ✔ všetkých |
+| Správa (`?c=admin`) – používatelia, roly, všetky recepty | – | – | ✔ |
+
+## Obrazovky
+- **Recepty** (`?c=recipe`) – vyhľadávanie, filtre (kategória, stravovanie, čas), triedenie, stránkovanie, obľúbené (AJAX).
+- **Detail receptu** (`?c=recipe&a=show&id=1`) – prepočet porcií, nutričné hodnoty, postup, pridanie do plánu, tlač a zdieľanie.
+- **Môj plán** (`?c=plan`) – týždeň × raňajky / obed / večera, počet osôb, automatický nákupný zoznam (zlúčené suroviny, export do TXT, tlač).
+- **Obľúbené** (`?c=favorite`) – rovnaký zoznam ako Recepty, len uložené recepty.
+- **Moje recepty** (`?c=recipe&a=mine`) – vlastné recepty s úpravou a mazaním; formulár s dynamickými ingredienciami, krokmi a fotkou.
+- **Hodnotenia** (`?c=review`) – zoznam hodnotení, pridanie / úprava / zmazanie vlastného hodnotenia.
+- **Správa** (`?c=admin`) – len pre administrátora: prehľad používateľov a ich rolí, všetky recepty.
+- **Prihlásenie / Registrácia** (`?c=auth&a=login`, `?c=auth&a=register`).
