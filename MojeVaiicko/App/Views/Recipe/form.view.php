@@ -10,6 +10,7 @@
  */
 
 use App\Helpers\Ui;
+use App\Models\Category;
 use App\Models\Recipe;
 
 $isEdit = $recipe->getId() !== null;
@@ -72,10 +73,10 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
                     <div class="row g-3">
                         <div class="col-sm-6">
                             <label for="category" class="form-label">Kategória *</label>
-                            <select id="category" name="category" class="form-select<?= $invalid('category') ?>" required>
-                                <option value="" disabled <?= $recipe->getCategory() ? '' : 'selected' ?>>Vyber kategóriu</option>
-                                <?php foreach (Recipe::CATEGORIES as $category): ?>
-                                    <option value="<?= e($category) ?>" <?= $recipe->getCategory() === $category ? 'selected' : '' ?>><?= e($category) ?></option>
+                            <select id="category" name="category_id" class="form-select<?= $invalid('category') ?>" required>
+                                <option value="" disabled <?= $recipe->getCategoryId() ? '' : 'selected' ?>>Vyber kategóriu</option>
+                                <?php foreach (Category::ordered() as $category): ?>
+                                    <option value="<?= $category->getId() ?>" <?= $recipe->getCategoryId() === $category->getId() ? 'selected' : '' ?>><?= e($category->getName()) ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <?= $err('category') ?>

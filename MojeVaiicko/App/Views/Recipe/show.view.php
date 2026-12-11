@@ -20,7 +20,7 @@ $rating = $recipe->getRatingStats();
 $ingredients = $recipe->getIngredients();
 $steps = $recipe->getSteps();
 $selfUrl = $link->url('recipe.show', ['id' => $recipe->getId()]);
-$categoryUrl = $link->url('recipe.index', ['category' => $recipe->getCategory()]);
+$categoryUrl = $link->url('recipe.index', ['category' => $recipe->getCategoryId()]);
 $defaultMeal = match ($recipe->getCategory()) {
     'Raňajky' => 'ranajky',
     'Večera' => 'vecera',

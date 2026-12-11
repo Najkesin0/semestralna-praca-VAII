@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Core\AppController;
 use App\Helpers\Ui;
+use App\Models\Category;
 use App\Models\Favorite;
 use App\Models\Ingredient;
 use App\Models\Recipe;
@@ -181,13 +182,13 @@ class RecipeController extends AppController
         // --- základné údaje
         $title = trim((string)$request->post('title'));
         $summary = trim((string)$request->post('summary'));
-        $category = (string)$request->post('category');
+        $category = Category::getOne((int)$request->post('category_id'));
         $difficulty = (string)$request->post('difficulty');
 
         $recipe->setTitle($title);
         $recipe->setSummary($summary);
         $recipe->setDescription(trim((string)$request->post('description')) ?: null);
-        $recipe->setCategory($category);
+        $recipe->setCategoryId($category?->getId());
         $recipe->setDifficulty($difficulty);
         $recipe->setPrepTime((int)$request->post('prep_time'));
         $recipe->setCookTime((int)$request->post('cook_time'));
@@ -208,7 +209,7 @@ class RecipeController extends AppController
         if ($summary === '' || mb_strlen($summary) > 160) {
             $errors['summary'] = 'Zadaj krátky popis (max. 160 znakov).';
         }
-        if (!in_array($category, Recipe::CATEGORIES, true)) {
+        if ($category === null) {
             $errors['category'] = 'Vyber kategóriu.';
         }
         if (!in_array($difficulty, Recipe::DIFFICULTIES, true)) {

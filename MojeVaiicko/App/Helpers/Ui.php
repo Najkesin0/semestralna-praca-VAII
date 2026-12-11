@@ -11,15 +11,6 @@ use Framework\Support\LinkGenerator;
  */
 class Ui
 {
-    /** Kategória v DB => názov v bočnom filtri */
-    public const CATEGORY_LABELS = [
-        'Raňajky' => 'Raňajky',
-        'Obed' => 'Obed',
-        'Večera' => 'Večera',
-        'Dezert' => 'Dezerty',
-        'Občerstvenie' => 'Občerstvenie',
-    ];
-
     public const MEAL_LABELS = [
         'ranajky' => 'Raňajky',
         'obed' => 'Obed',
@@ -207,8 +198,7 @@ class Ui
         }
         $category = $recipe->getCategory() ?? '';
         $icon = self::CATEGORY_ICONS[$category] ?? 'bi-basket';
-        $variant = array_search($category, Recipe::CATEGORIES, true);
-        $variant = $variant === false ? 0 : $variant;
+        $variant = ((int)$recipe->getCategoryId() + 4) % 5; // farba zástupného obrázka podľa kategórie
         return '<div class="recipe-img recipe-img--placeholder variant-' . $variant . ' ' . e($class)
             . '" role="img" aria-label="' . e($recipe->getTitle()) . '"><i class="bi ' . $icon . '"></i></div>';
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Recipe;
 use Framework\Http\Request;
 
@@ -36,7 +37,8 @@ class RecipeQuery
     ];
 
     public string $q = '';
-    public string $category = '';
+    /** ID kategórie (0 = všetky) */
+    public int $category = 0;
     /** @var string[] */
     public array $diets = [];
     public string $time = '';
@@ -50,8 +52,8 @@ class RecipeQuery
     {
         $query = new self();
         $query->q = trim((string)$request->get('q'));
-        $category = (string)$request->get('category');
-        $query->category = in_array($category, Recipe::CATEGORIES, true) ? $category : '';
+        $category = (int)$request->get('category');
+        $query->category = $category > 0 && Category::getOne($category) !== null ? $category : 0;
         $diets = $request->get('diet');
         $query->diets = is_array($diets) ? array_values(array_intersect(array_keys(self::DIETS), $diets)) : [];
         $time = (string)$request->get('time');
@@ -74,7 +76,7 @@ class RecipeQuery
 
     public function hasActiveFilters(): bool
     {
-        return $this->q !== '' || $this->category !== '' || $this->diets !== [] || $this->time !== '';
+        return $this->q !== '' || $this->category > 0 || $this->diets !== [] || $this->time !== '';
     }
 
     /**
@@ -109,8 +111,8 @@ class RecipeQuery
     private function fullConditions(): array
     {
         [$where, $params] = $this->baseConditions();
-        if ($this->category !== '') {
-            $where[] = '`category` = ?';
+        if ($this->category > 0) {
+            $where[] = '`category_id` = ?';
             $params[] = $this->category;
         }
         return [$where ? implode(' AND ', $where) : null, $params];
@@ -151,21 +153,20 @@ class RecipeQuery
     /**
      * Počty receptov v jednotlivých kategóriách (rešpektujú ostatné filtre).
      *
-     * @return array<string, int> kľúč '' = všetky
+     * @return array<int, int> kľúč = ID kategórie, 0 = všetky
      */
     public function categoryCounts(): array
     {
         [$where, $params] = $this->baseConditions();
-        $sql = 'SELECT `category`, COUNT(*) AS `cnt` FROM `recipes`'
+        $sql = 'SELECT `category_id`, COUNT(*) AS `cnt` FROM `recipes`'
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
-            . ' GROUP BY `category`';
-        $counts = array_fill_keys(Recipe::CATEGORIES, 0);
-        $all = 0;
+            . ' GROUP BY `category_id`';
+        $counts = [0 => 0];
         foreach (Recipe::executeRawSQL($sql, $params) as $row) {
-            $counts[$row['category']] = (int)$row['cnt'];
-            $all += (int)$row['cnt'];
+            $counts[(int)$row['category_id']] = (int)$row['cnt'];
+            $counts[0] += (int)$row['cnt'];
         }
-        return ['' => $all] + $counts;
+        return $counts;
     }
 
     /**
@@ -175,7 +176,7 @@ class RecipeQuery
     {
         $params = [
             'q' => $this->q !== '' ? $this->q : null,
-            'category' => $this->category !== '' ? $this->category : null,
+            'category' => $this->category > 0 ? $this->category : null,
             'diet' => $this->diets ?: null,
             'time' => $this->time !== '' ? $this->time : null,
             'sort' => $this->sort !== 'odporucane' ? $this->sort : null,

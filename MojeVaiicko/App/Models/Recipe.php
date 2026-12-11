@@ -5,14 +5,13 @@ namespace App\Models;
 use Framework\Core\Model;
 
 /**
- * Recept. Vzťahy: autor (N:1 User), ingrediencie a kroky (1:N), hodnotenia (1:N Review),
+ * Recept. Vzťahy: autor (N:1 User), kategória (N:1 Category), ingrediencie a kroky (1:N), hodnotenia (1:N Review),
  * obľúbené a plán jedál (M:N cez favorites / meal_plans).
  */
 class Recipe extends Model
 {
     protected static ?string $tableName = 'recipes';
 
-    public const CATEGORIES = ['Raňajky', 'Obed', 'Večera', 'Dezert', 'Občerstvenie'];
     public const DIFFICULTIES = ['Jednoduché', 'Stredné', 'Náročné'];
 
     protected ?int $id = null;
@@ -20,7 +19,7 @@ class Recipe extends Model
     protected ?string $title = null;
     protected ?string $summary = null;
     protected ?string $description = null;
-    protected ?string $category = null;
+    protected ?int $category_id = null;
     protected ?string $image = null;
     protected ?int $prep_time = 0;
     protected ?int $cook_time = 0;
@@ -165,14 +164,30 @@ class Recipe extends Model
         $this->description = $description;
     }
 
-    public function getCategory(): ?string
+    public function getCategoryId(): ?int
     {
-        return $this->category;
+        return $this->category_id;
     }
 
-    public function setCategory(?string $category): void
+    public function setCategoryId(?int $category_id): void
     {
-        $this->category = $category;
+        $this->category_id = $category_id;
+    }
+
+    /**
+     * Kategória receptu (N:1 k Category).
+     */
+    public function getCategoryModel(): ?Category
+    {
+        return $this->category_id !== null ? $this->getOneRelated(Category::class, 'category_id') : null;
+    }
+
+    /**
+     * Názov kategórie na zobrazenie (štítok, omrvinky…).
+     */
+    public function getCategory(): ?string
+    {
+        return $this->getCategoryModel()?->getName();
     }
 
     public function getImage(): ?string

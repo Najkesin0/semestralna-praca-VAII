@@ -6,11 +6,13 @@
  * @var array<int, int> $recipeCounts
  * @var \App\Models\Recipe[] $recipes
  * @var int $reviewCount
+ * @var \App\Models\Category[] $categories
  * @var int $currentUserId
  * @var \Framework\Support\LinkGenerator $link
  */
 
 use App\Helpers\Ui;
+use App\Models\Category;
 use App\Models\User;
 
 Ui::setTitle('Správa');
@@ -79,6 +81,61 @@ foreach ($users as $u) {
                 </tbody>
             </table>
         </div>
+    </section>
+
+    <section class="card-box admin-section" id="kategorie">
+        <h2>Kategórie receptov</h2>
+        <p class="text-muted small">Názov upravíš priamo v tabuľke – zmena sa uloží bez obnovenia stránky.
+            Zmazať sa dá len kategória, v ktorej nie je žiadny recept.</p>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                <tr><th>Názov</th><th>Recepty</th><th class="text-end">Akcie</th></tr>
+                </thead>
+                <tbody>
+                <?php foreach ($categories as $category): ?>
+                    <?php $count = $category->getRecipeCount(); ?>
+                    <tr>
+                        <td>
+                            <form method="post" action="<?= $link->url('admin.categorySave') ?>" class="inline-edit m-0"
+                                  data-ajax-form data-validate novalidate>
+                                <?= \App\Core\Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= $category->getId() ?>">
+                                <label class="visually-hidden" for="cat<?= $category->getId() ?>">Názov kategórie</label>
+                                <input type="text" id="cat<?= $category->getId() ?>" name="name" class="form-control form-control-sm"
+                                       value="<?= e($category->getName()) ?>" required
+                                       minlength="<?= Category::NAME_MIN ?>" maxlength="<?= Category::NAME_MAX ?>">
+                                <button type="submit" class="btn btn-outline-brand btn-sm" title="Uložiť názov"
+                                        aria-label="Uložiť názov kategórie"><i class="bi bi-check-lg"></i></button>
+                            </form>
+                        </td>
+                        <td><?= $count ?></td>
+                        <td class="text-end">
+                            <form method="post" action="<?= $link->url('admin.categoryDelete') ?>" class="m-0 d-inline"
+                                  data-confirm="Naozaj zmazať kategóriu „<?= e($category->getName()) ?>“?">
+                                <?= \App\Core\Csrf::field() ?>
+                                <input type="hidden" name="id" value="<?= $category->getId() ?>">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" <?= $count > 0 ? 'disabled title="Kategória obsahuje recepty"' : '' ?>>
+                                    <i class="bi bi-trash3"></i> Zmazať
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <form method="post" action="<?= $link->url('admin.categorySave') ?>" class="category-add" data-validate novalidate>
+            <?= \App\Core\Csrf::field() ?>
+            <label class="form-label" for="newCategory">Nová kategória</label>
+            <div class="d-flex gap-2 align-items-start">
+                <div class="flex-grow-1">
+                    <input type="text" id="newCategory" name="name" class="form-control" placeholder="Napr. Polievky"
+                           required minlength="<?= Category::NAME_MIN ?>" maxlength="<?= Category::NAME_MAX ?>">
+                </div>
+                <button type="submit" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Pridať</button>
+            </div>
+        </form>
     </section>
 
     <section class="card-box admin-section">

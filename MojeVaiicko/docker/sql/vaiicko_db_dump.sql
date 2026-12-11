@@ -23,6 +23,37 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Table structure for table `categories`
+--
+
+DROP TABLE IF EXISTS `categories`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `categories` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `position` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_categories_name` (`name`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `categories`
+--
+
+LOCK TABLES `categories` WRITE;
+/*!40000 ALTER TABLE `categories` DISABLE KEYS */;
+INSERT INTO `categories` VALUES (1,'Raňajky',1,'2026-12-11 11:33:52');
+INSERT INTO `categories` VALUES (2,'Obed',2,'2026-12-11 11:33:52');
+INSERT INTO `categories` VALUES (3,'Večera',3,'2026-12-11 11:33:52');
+INSERT INTO `categories` VALUES (4,'Dezert',4,'2026-12-11 11:33:52');
+INSERT INTO `categories` VALUES (5,'Občerstvenie',5,'2026-12-11 11:33:52');
+/*!40000 ALTER TABLE `categories` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Table structure for table `favorites`
 --
 
@@ -226,10 +257,10 @@ DROP TABLE IF EXISTS `recipes`;
 CREATE TABLE `recipes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
   `title` varchar(255) NOT NULL,
   `summary` varchar(160) NOT NULL,
   `description` text DEFAULT NULL,
-  `category` varchar(50) NOT NULL,
   `image` varchar(255) DEFAULT NULL,
   `prep_time` int(11) NOT NULL DEFAULT 0,
   `cook_time` int(11) NOT NULL DEFAULT 0,
@@ -247,7 +278,8 @@ CREATE TABLE `recipes` (
   `created_at` datetime DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `fk_recipes_user` (`user_id`),
-  KEY `idx_recipes_category` (`category`),
+  KEY `fk_recipes_category` (`category_id`),
+  CONSTRAINT `fk_recipes_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_recipes_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB AUTO_INCREMENT=15 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -258,20 +290,20 @@ CREATE TABLE `recipes` (
 
 LOCK TABLES `recipes` WRITE;
 /*!40000 ALTER TABLE `recipes` DISABLE KEYS */;
-INSERT INTO `recipes` VALUES (1,1,'Cestoviny s paradajkami a špenátom','Ľahký obed plný farieb, hotový za pár minút.','Šťavnaté paradajky, jemná mozzarella a čerstvý špenát. Rýchly obed z jednej panvice, ku ktorému sa budeš rád vracať.','Obed',NULL,10,15,'Jednoduché',2,485,21,62,17,1,0,0,0,'Zvyšný špenát pridaj zajtra do šalátu. Cestoviny uchovaj v uzavretej nádobe v chladničke a spotrebuj do 2 dní.','2026-11-30 20:44:56');
-INSERT INTO `recipes` VALUES (2,1,'Ovsená kaša s čučoriedkami','Krémový štart dňa s ovocím a jogurtom.','Jemné ovsené vločky uvarené v mlieku, čučoriedky a lyžica gréckeho jogurtu. Raňajky, ktoré zasýtia až do obeda.','Raňajky',NULL,5,5,'Jednoduché',2,340,13,52,9,1,0,0,0,'Prezretý banán nevyhadzuj – roztlač ho priamo do kaše a ušetríš med.','2026-11-29 20:44:56');
-INSERT INTO `recipes` VALUES (3,1,'Pečený losos s citrónom','Šťavnatý losos s voňavými bylinkami.','Filet z lososa pečený na plechu s citrónom, cesnakom a bylinkami, podávaný s chrumkavými pečenými zemiakmi.','Večera',NULL,10,20,'Jednoduché',2,520,34,28,29,0,0,1,1,'Zvyšok lososa rozdrv vidličkou do šalátu alebo na toast – v chladničke vydrží do druhého dňa.','2026-11-28 20:44:56');
-INSERT INTO `recipes` VALUES (4,1,'Cícerový šalát s fetou','Svieža miska, ktorá príjemne zasýti.','Cícer, chrumkavá uhorka, cherry paradajky a slaná feta s citrónovým dresingom. Hotové bez varenia.','Večera',NULL,15,0,'Jednoduché',2,390,17,38,19,1,0,1,0,'Šalát vydrží v chladničke do druhého dňa – fetu pridaj až tesne pred jedlom.','2026-11-27 20:44:56');
-INSERT INTO `recipes` VALUES (5,1,'Krémová tekvicová polievka','Hrejivá klasika z pár jednoduchých surovín.','Zamatová polievka z tekvice hokkaido so smotanou a štipkou muškátového orieška. Presne to pravé na jesenné dni.','Obed',NULL,10,25,'Jednoduché',2,280,6,30,15,1,0,1,0,'Semienka z tekvice nevyhadzuj – opraž ich nasucho na panvici a posyp nimi polievku.','2026-11-26 20:44:56');
-INSERT INTO `recipes` VALUES (6,1,'Avokádový toast','Chrumkavý chlieb a dokonale zrelé avokádo.','Kváskový chlieb, roztlačené avokádo s citrónom a čili vločkami, navrch vajíčko namäkko.','Raňajky',NULL,5,5,'Jednoduché',2,360,14,32,20,1,0,0,1,'Ak ti zostane polovica avokáda, nechaj v nej kôstku a zabaľ ju – nezhnedne tak rýchlo.','2026-11-25 20:44:56');
-INSERT INTO `recipes` VALUES (7,1,'Krémové hubové rizoto','Poctivé rizoto so šampiňónmi a parmezánom.','Krémové rizoto z ryže arborio so šampiňónmi, maslom a parmezánom. Trochu trpezlivosti pri miešaní sa oplatí.','Obed',NULL,10,25,'Stredné',2,450,14,66,14,1,0,1,0,'Zvyšné rizoto vyformuj na placky a opeč – vzniknú chrumkavé arancini bez námahy.','2026-11-23 20:44:56');
-INSERT INTO `recipes` VALUES (8,1,'Tradičné bryndzové halušky','Slovenská klasika s bryndzou a slaninkou.','Mäkké zemiakové halušky premiešané s bryndzou, navrch chrumkavá slaninka a čerstvá pažítka.','Obed',NULL,20,20,'Stredné',2,680,24,78,30,0,0,0,0,'Zvyšnú bryndzu zmiešaj s maslom a cibuľkou – máš hotovú nátierku na raňajky.','2026-11-21 20:44:56');
-INSERT INTO `recipes` VALUES (9,1,'Grécky šalát s fetou a olivami','Ľahká večera plná stredomorských chutí.','Paradajky, uhorka, paprika, červená cibuľa, olivy a feta s oreganom a olivovým olejom.','Večera',NULL,15,0,'Jednoduché',2,290,10,14,22,1,0,1,0,'Šťavu, ktorá zostane na dne misky, vytri kúskom chleba – je najlepšia.','2026-11-19 20:44:56');
-INSERT INTO `recipes` VALUES (10,1,'Lievance s javorovým sirupom','Nadýchané lievance na víkendové ráno.','Husté cesto z mlieka a vajec, lievance opečené na masle a podávané s javorovým sirupom a čučoriedkami.','Raňajky',NULL,10,10,'Jednoduché',2,360,11,52,12,1,0,0,0,'Nadbytočné lievance zamraz – v hriankovači ich za minútku ohreješ.','2026-11-17 20:44:56');
-INSERT INTO `recipes` VALUES (11,1,'Čokoládové lávové koláčiky','Tekuté čokoládové jadro, ktoré poteší.','Malé koláčiky z horkej čokolády s tekutým stredom. Ideálne s guľkou vanilkovej zmrzliny.','Dezert',NULL,15,12,'Stredné',2,390,7,34,26,1,0,0,0,'Cesto môžeš pripraviť deň vopred a nechať ho vo formičkách v chladničke.','2026-11-15 20:44:56');
-INSERT INTO `recipes` VALUES (12,2,'Pečené jablká so škoricou','Voňavý jesenný dezert, ktorý prevonia celý byt.','Celé jablká plnené orechmi, medom a škoricou, pečené do mäkka. Recept od mojej babky, ktorý robím každú jeseň.','Dezert',NULL,10,25,'Jednoduché',2,220,3,38,8,1,0,1,1,'Na pečenie sú ideálne aj mierne zvráskavené jablká, ktoré by inak skončili v koši.','2026-11-24 20:44:56');
-INSERT INTO `recipes` VALUES (13,2,'Domáci hummus so zeleninou','Krémový dip na rýchle zahryznutie.','Hummus z cíceru, tahini a citróna, podávaný s chrumkavými zeleninovými tyčinkami.','Občerstvenie',NULL,10,0,'Jednoduché',4,240,9,22,13,1,1,1,1,'Nálev z cíceru (aquafaba) nevylievaj – dá sa vyšľahať ako náhrada bielkov.','2026-11-22 20:44:56');
-INSERT INTO `recipes` VALUES (14,4,'Jogurtová miska s granolou','Chrumkavá desiata do práce či školy.','Grécky jogurt s domácou granolou, kúskami jablka a medom. Pripravená za päť minút.','Občerstvenie',NULL,5,0,'Jednoduché',1,310,15,36,11,1,0,0,0,'Granolu si priprav do zásoby – v uzavretej dóze vydrží aj dva týždne.','2026-11-20 20:44:56');
+INSERT INTO `recipes` VALUES (1,1,2,'Cestoviny s paradajkami a špenátom','Ľahký obed plný farieb, hotový za pár minút.','Šťavnaté paradajky, jemná mozzarella a čerstvý špenát. Rýchly obed z jednej panvice, ku ktorému sa budeš rád vracať.',NULL,10,15,'Jednoduché',2,485,21,62,17,1,0,0,0,'Zvyšný špenát pridaj zajtra do šalátu. Cestoviny uchovaj v uzavretej nádobe v chladničke a spotrebuj do 2 dní.','2026-11-30 20:44:56');
+INSERT INTO `recipes` VALUES (2,1,1,'Ovsená kaša s čučoriedkami','Krémový štart dňa s ovocím a jogurtom.','Jemné ovsené vločky uvarené v mlieku, čučoriedky a lyžica gréckeho jogurtu. Raňajky, ktoré zasýtia až do obeda.',NULL,5,5,'Jednoduché',2,340,13,52,9,1,0,0,0,'Prezretý banán nevyhadzuj – roztlač ho priamo do kaše a ušetríš med.','2026-11-29 20:44:56');
+INSERT INTO `recipes` VALUES (3,1,3,'Pečený losos s citrónom','Šťavnatý losos s voňavými bylinkami.','Filet z lososa pečený na plechu s citrónom, cesnakom a bylinkami, podávaný s chrumkavými pečenými zemiakmi.',NULL,10,20,'Jednoduché',2,520,34,28,29,0,0,1,1,'Zvyšok lososa rozdrv vidličkou do šalátu alebo na toast – v chladničke vydrží do druhého dňa.','2026-11-28 20:44:56');
+INSERT INTO `recipes` VALUES (4,1,3,'Cícerový šalát s fetou','Svieža miska, ktorá príjemne zasýti.','Cícer, chrumkavá uhorka, cherry paradajky a slaná feta s citrónovým dresingom. Hotové bez varenia.',NULL,15,0,'Jednoduché',2,390,17,38,19,1,0,1,0,'Šalát vydrží v chladničke do druhého dňa – fetu pridaj až tesne pred jedlom.','2026-11-27 20:44:56');
+INSERT INTO `recipes` VALUES (5,1,2,'Krémová tekvicová polievka','Hrejivá klasika z pár jednoduchých surovín.','Zamatová polievka z tekvice hokkaido so smotanou a štipkou muškátového orieška. Presne to pravé na jesenné dni.',NULL,10,25,'Jednoduché',2,280,6,30,15,1,0,1,0,'Semienka z tekvice nevyhadzuj – opraž ich nasucho na panvici a posyp nimi polievku.','2026-11-26 20:44:56');
+INSERT INTO `recipes` VALUES (6,1,1,'Avokádový toast','Chrumkavý chlieb a dokonale zrelé avokádo.','Kváskový chlieb, roztlačené avokádo s citrónom a čili vločkami, navrch vajíčko namäkko.',NULL,5,5,'Jednoduché',2,360,14,32,20,1,0,0,1,'Ak ti zostane polovica avokáda, nechaj v nej kôstku a zabaľ ju – nezhnedne tak rýchlo.','2026-11-25 20:44:56');
+INSERT INTO `recipes` VALUES (7,1,2,'Krémové hubové rizoto','Poctivé rizoto so šampiňónmi a parmezánom.','Krémové rizoto z ryže arborio so šampiňónmi, maslom a parmezánom. Trochu trpezlivosti pri miešaní sa oplatí.',NULL,10,25,'Stredné',2,450,14,66,14,1,0,1,0,'Zvyšné rizoto vyformuj na placky a opeč – vzniknú chrumkavé arancini bez námahy.','2026-11-23 20:44:56');
+INSERT INTO `recipes` VALUES (8,1,2,'Tradičné bryndzové halušky','Slovenská klasika s bryndzou a slaninkou.','Mäkké zemiakové halušky premiešané s bryndzou, navrch chrumkavá slaninka a čerstvá pažítka.',NULL,20,20,'Stredné',2,680,24,78,30,0,0,0,0,'Zvyšnú bryndzu zmiešaj s maslom a cibuľkou – máš hotovú nátierku na raňajky.','2026-11-21 20:44:56');
+INSERT INTO `recipes` VALUES (9,1,3,'Grécky šalát s fetou a olivami','Ľahká večera plná stredomorských chutí.','Paradajky, uhorka, paprika, červená cibuľa, olivy a feta s oreganom a olivovým olejom.',NULL,15,0,'Jednoduché',2,290,10,14,22,1,0,1,0,'Šťavu, ktorá zostane na dne misky, vytri kúskom chleba – je najlepšia.','2026-11-19 20:44:56');
+INSERT INTO `recipes` VALUES (10,1,1,'Lievance s javorovým sirupom','Nadýchané lievance na víkendové ráno.','Husté cesto z mlieka a vajec, lievance opečené na masle a podávané s javorovým sirupom a čučoriedkami.',NULL,10,10,'Jednoduché',2,360,11,52,12,1,0,0,0,'Nadbytočné lievance zamraz – v hriankovači ich za minútku ohreješ.','2026-11-17 20:44:56');
+INSERT INTO `recipes` VALUES (11,1,4,'Čokoládové lávové koláčiky','Tekuté čokoládové jadro, ktoré poteší.','Malé koláčiky z horkej čokolády s tekutým stredom. Ideálne s guľkou vanilkovej zmrzliny.',NULL,15,12,'Stredné',2,390,7,34,26,1,0,0,0,'Cesto môžeš pripraviť deň vopred a nechať ho vo formičkách v chladničke.','2026-11-15 20:44:56');
+INSERT INTO `recipes` VALUES (12,2,4,'Pečené jablká so škoricou','Voňavý jesenný dezert, ktorý prevonia celý byt.','Celé jablká plnené orechmi, medom a škoricou, pečené do mäkka. Recept od mojej babky, ktorý robím každú jeseň.',NULL,10,25,'Jednoduché',2,220,3,38,8,1,0,1,1,'Na pečenie sú ideálne aj mierne zvráskavené jablká, ktoré by inak skončili v koši.','2026-11-24 20:44:56');
+INSERT INTO `recipes` VALUES (13,2,5,'Domáci hummus so zeleninou','Krémový dip na rýchle zahryznutie.','Hummus z cíceru, tahini a citróna, podávaný s chrumkavými zeleninovými tyčinkami.',NULL,10,0,'Jednoduché',4,240,9,22,13,1,1,1,1,'Nálev z cíceru (aquafaba) nevylievaj – dá sa vyšľahať ako náhrada bielkov.','2026-11-22 20:44:56');
+INSERT INTO `recipes` VALUES (14,4,5,'Jogurtová miska s granolou','Chrumkavá desiata do práce či školy.','Grécky jogurt s domácou granolou, kúskami jablka a medom. Pripravená za päť minút.',NULL,5,0,'Jednoduché',1,310,15,36,11,1,0,0,0,'Granolu si priprav do zásoby – v uzavretej dóze vydrží aj dva týždne.','2026-11-20 20:44:56');
 /*!40000 ALTER TABLE `recipes` ENABLE KEYS */;
 UNLOCK TABLES;
 

@@ -5,106 +5,121 @@ Nicolas Stroška
 5ZYI33
 
 ## Stručný opis projektu
-Pripravovaná webová aplikácia SmartRecipe Hub rieši problém neefektívneho plánovania stravovania, vyhadzovania potravín a zdĺhavého vymýšľania denného jedálnička. Aplikácia umožňuje používateľom jednoducho spravovať recepty, organizovať si týždenný jedálniček a automaticky generovať nákupné zoznamy na základe vybraných jedál.
+Webová aplikácia SmartRecipe Hub rieši problém neefektívneho plánovania stravovania, vyhadzovania potravín a zdĺhavého vymýšľania denného jedálnička. Aplikácia umožňuje používateľom jednoducho spravovať recepty, organizovať si týždenný jedálniček a automaticky generovať nákupné zoznamy na základe vybraných jedál.
 
 ## Role v projekte
 Neregistrovaný používateľ (Guest):
-Má prístup k verejnej časti aplikácie. Môže si prezerať katalóg receptov, vyžadovať detaily jedál a filtrovať recepty podľa kategórií či ingrediencií. Nemá právo upravovať obsah ani plánovať jedlá.
+Má prístup k verejnej časti aplikácie. Môže si prezerať katalóg receptov, zobraziť detail jedla, filtrovať recepty podľa kategórie, stravovania a času a vyhľadávať podľa názvu či ingrediencie. Vidí aj hodnotenia receptov. Nemá právo upravovať obsah ani plánovať jedlá.
 
 Registrovaný používateľ (User):
-Zodpovedá za svoj vlastný profil a ním vytvorený obsah. Má právo vytvárať, upravovať a mazať vlastné recepty (vrátane nahrávania fotografií), plánovať si osobný týždenný jedálniček a generovať nákupný zoznam.
+Zodpovedá za svoj vlastný profil a ním vytvorený obsah. Má právo vytvárať, upravovať a mazať vlastné recepty (vrátane nahrávania fotografií), ukladať si obľúbené recepty, plánovať si osobný týždenný jedálniček s automatickým nákupným zoznamom a hodnotiť recepty.
 
 Správca (Admin):
-Dohliada na chod celého systému a nezávadnosť obsahu. Má neobmedzené práva na správu všetkých receptov, kategórií, ingrediencií a používateľských účtov.
+Dohliada na chod celého systému a nezávadnosť obsahu. Má práva na správu všetkých receptov a hodnotení, kategórií receptov a používateľských účtov (vrátane ich rolí).
 
 ## Prípady použitia podľa rolí
 Guest:
-- Návštevník vyhľadá recept podľa názvu alebo ingrediencií
-- Návštevník si zobrazí detail receptu (s ingredienciami, postupom a nutričnými hodnotami)
+- Návštevník vyhľadá recept podľa názvu alebo ingrediencie a filtruje podľa kategórie, stravovania a času prípravy
+- Návštevník si zobrazí detail receptu (ingrediencie s prepočtom porcií, postup, nutričné hodnoty, hodnotenia)
 - Návštevník sa zaregistruje alebo prihlási do systému
 
 User:
-- Používateľ si vytvorí nový recept a nahrá k nemu sprievodnú fotografiu
-- Používateľ si upraví alebo vymaže svoj existujúci recept
-- Používateľ si pridá recept do svojho týždenného plánovača na konkrétny deň a chod (raňajky, obed, večera)
-- Používateľ si odoberie jedlo z plánovača
-- Používateľ si vygeneruje nákupný zoznam na základe naplánovaných jedál
+- Používateľ vytvorí nový recept s ingredienciami, krokmi postupu a fotografiou
+- Používateľ upraví alebo vymaže svoj existujúci recept (stránka Moje recepty)
+- Používateľ si uloží recept medzi obľúbené a odoberie ho z nich
+- Používateľ si pridá recept do týždenného plánu na konkrétny deň a jedlo (raňajky, obed, večera) a odoberie ho z neho
+- Používateľ si zobrazí nákupný zoznam vygenerovaný z naplánovaných jedál, odškrtá položky, exportuje ho do TXT alebo vytlačí
+- Používateľ ohodnotí recept (1 – 5 hviezdičiek a komentár) a svoje hodnotenie upraví alebo zmaže
 
 Admin:
-- Správca vytvorí, upraví alebo vymaže kategóriu receptov (napr. Raňajky, Dezert, Fit)
-- Správca spravuje globálny zoznam ingrediencií a ich merateľných jednotiek
-- Správca upraví alebo odstráni nevhodný recept ktoréhokoľvek používateľa
-- Správca spravuje používateľské účty a ich roly
+- Správca vytvorí, premenuje alebo vymaže kategóriu receptov (vymazať sa dá len kategória bez receptov)
+- Správca upraví alebo odstráni recept či hodnotenie ktoréhokoľvek používateľa
+- Správca mení roly používateľov a maže používateľské účty
 
-## Plánované entity
+## Entity (databáza)
 Používateľ (users):
-- Účel: Reprezentuje registrované osoby v systéme.
-- Atribúty: id, username, email, password, role, created_at
-
-Recept (recipes):
-- Účel: Ukladá základné informácie o konkrétnom recepte.
-- Atribúty: id, user_id, category_id, title, description, instructions,prep_time_min, image_path, created_at
-
-Ingrediencia (ingredients):
-- Účel: Katalóg jednotlivých potravín a surovín.
-- Atribúty: id, name, unit (g, ml, ks), calories_per_unit
-
-Ingrediencia receptu (recipe_ingredients):
-- Účel: Spájacia entita určujúca, koľko z danej ingrediencie ide do konkrétneho receptu.
-- Atribúty: recipe_id, ingredient_id, amount
+- Účel: Registrované osoby v systéme.
+- Atribúty: id, username, name, password_hash, role (user / admin), plan_servings, created_at
 
 Kategória (categories):
-- Účel: Zaraďovanie receptov do prehľadných skupín.
-- Atribúty: id, name
+- Účel: Zaraďovanie receptov do skupín (Raňajky, Obed, …), spravuje ju administrátor.
+- Atribúty: id, name, position, created_at
 
-Plánovač jedál (meal_plans):
-- Účel: Ukladá naplánované recepty pre daného používateľa v konkrétny deň a čas
-- Atribúty: id, user_id, recipe_id, day_of_week, meal_type (raňajky, obed, večera)
+Recept (recipes):
+- Účel: Základné informácie o recepte.
+- Atribúty: id, user_id, category_id, title, summary, description, image, prep_time, cook_time, difficulty, servings,
+  calories, protein, carbs, fat, is_vegetarian, is_vegan, is_gluten_free, is_lactose_free, tip, created_at
+
+Ingrediencia receptu (ingredients):
+- Účel: Suroviny konkrétneho receptu s množstvom a sekciou v nákupnom zozname.
+- Atribúty: id, recipe_id, position, amount, unit, name, shop_category
+
+Krok postupu (steps):
+- Účel: Jednotlivé kroky prípravy receptu.
+- Atribúty: id, recipe_id, position, title, description
+
+Hodnotenie (reviews):
+- Účel: Hodnotenie receptu používateľom.
+- Atribúty: id, recipe_id, user_id, author (len pri hodnotení bez účtu), rating, comment, created_at
+
+Plán jedál (meal_plans):
+- Účel: Recept naplánovaný používateľom na konkrétny deň a jedlo.
+- Atribúty: id, user_id, recipe_id, plan_date, meal_type (ranajky / obed / vecera), servings, created_at
+
+Obľúbené (favorites) – asociačná tabuľka M:N:
+- Atribúty: id, user_id, recipe_id, created_at
 
 ## Vzťahy medzi entitami
-Používateľ – Recept (1:N): Jeden používateľ môže vytvoriť viacero receptov, každý recept patrí práve jednému autorovi
+Používateľ – Recept (1:N): Používateľ môže vytvoriť viac receptov, každý recept má práve jedného autora.
 
-Kategória – Recept (1:N): Jedna kategória obsahuje viacero receptov, každý recept patrí do jednej kategórie
+Kategória – Recept (1:N): Kategória obsahuje viac receptov, každý recept patrí do jednej kategórie (cudzí kľúč s ON DELETE RESTRICT).
 
-Recept – Ingrediencia (M:N): Recept obsahuje viacero ingrediencií a ingrediencia sa môže nachádzať vo viacerých receptoch (dekomponované pomocou asociačnej tabuľky recipe_ingredients)
+Recept – Ingrediencia receptu (1:N) a Recept – Krok postupu (1:N): Ingrediencie a kroky patria vždy jednému receptu a mažú sa spolu s ním.
 
-Používateľ – Plánovač jedál (1:N): Používateľ má priradených viacero záznamov v týždennom plánovači
+Recept – Hodnotenie (1:N) a Používateľ – Hodnotenie (1:N): Každý používateľ môže recept hodnotiť najviac raz.
 
-Recept – Plánovač jedál (1:N): Jeden recept môže byť v plánovači zaradený viackrát (v rôznych dňoch či u rôznych používateľov)
+Používateľ – Recept cez Obľúbené (M:N): Používateľ má viac obľúbených receptov, recept môže byť obľúbený u viacerých používateľov.
+
+Používateľ – Plán jedál (1:N) a Recept – Plán jedál (1:N): Recept môže byť v pláne viackrát (rôzne dni, rôzni používatelia).
 
 ## Hlavné stránky aplikácie
-Domovská stránka a katalóg receptov (/recipes):
-Prehľadný zoznam/mriežka receptov s vy vyhľadávaním, dynamickým filtrovaním podľa kategórií a časového limitu.
+Recepty (`?c=recipe`):
+Mriežka receptov s vyhľadávaním, filtrami (kategória, stravovanie, čas), triedením a stránkovaním – všetko cez AJAX bez obnovenia stránky.
 
-Detail receptu (/recipe/detail):
-Zobrazenie kompletnej fotografie receptu, zoznamu ingrediencií s vypočítanými kalóriami, postupu varenia a tlačidla na rýchle pridanie do týždenného plánu.
+Detail receptu (`?c=recipe&a=show&id=…`):
+Fotografia, ingrediencie s prepočtom podľa počtu porcií, nutričné hodnoty, postup, tip proti plytvaniu, pridanie do plánu a do obľúbených.
 
-Moje recepty a Pridanie/Úprava receptu (/recipe/create, /recipe/edit):
-Formulár na vkladanie a úpravu receptu s dynamickým pridávaním ingrediencií (AJAX) a uploadom obrázka.
+Moje recepty a Pridanie / úprava receptu (`?c=recipe&a=mine`, `?c=recipe&a=create`, `?c=recipe&a=edit`):
+Vlastné recepty s úpravou a mazaním; formulár s dynamickým pridávaním ingrediencií a krokov a s nahratím fotografie.
 
-Týždenný plánovač jedálnička (/meal-planner):
-Interaktívna tabuľka/mriežka dní v týždni (Pondelok až Nedeľa) rozdelená na raňajky, obedy a večere.
+Obľúbené (`?c=favorite`):
+Uložené recepty s rovnakými filtrami ako stránka Recepty.
 
-Nákupný zoznam (/shopping-list):
-Stránka s vygenerovaným zhrnutím všetkých potrebných surovín na základe zvolených jedál v týždennom plánovači.
+Môj plán (`?c=plan`):
+Týždenná mriežka (pondelok – nedeľa × raňajky, obed, večera), počet osôb a automaticky generovaný nákupný zoznam (zlúčené suroviny, prepočet porcií, odškrtávanie, export do TXT, tlač).
 
-Administračná zóna (/admin/categories):
-Správa kategórií a globálnych ingrediencií určená výhradne pre administrátora.
+Hodnotenia (`?c=review`):
+Zoznam hodnotení receptu alebo všetkých hodnotení, pridanie, úprava a zmazanie vlastného hodnotenia.
+
+Správa (`?c=admin`):
+Len pre administrátora – používatelia a ich roly, kategórie receptov (premenovanie priamo v tabuľke cez AJAX), všetky recepty.
 
 ## Rozdelenie funkcionality
-Základná funkcionalita:
-- Registrácia a prihlasovanie používateľov s overovaním rolí (ADMIN, USER)
-- Plný CRUD nad entitou Recepty (vytvorenie, zobrazenie, úprava, zmazanie)
-- Nahratie a správa obsluhového obrázka k receptu na servery
-- Dynamické pridávanie/odoberanie ingrediencií vo formulári
-- Týždenný plánovač jedál pre prihláseného používateľa
+Implementovaná funkcionalita:
+- Registrácia a prihlasovanie používateľov s rolami (admin, user) a autorizáciou na strane servera
+- Plný CRUD nad receptami (vrátane ingrediencií a krokov), hodnoteniami a kategóriami
+- Nahratie a správa fotografie receptu na serveri (kontrola typu a veľkosti, výmena, zmazanie)
+- Dynamické pridávanie / odoberanie ingrediencií a krokov vo formulári
+- Obľúbené recepty a týždenný plánovač jedál s nákupným zoznamom (export do TXT, tlač)
+- Úprava množstva ingrediencií podľa počtu porcií priamo na stránke bez opätovného načítania
+- AJAX: obľúbené, filtrovanie a stránkovanie, plán jedál, kontrola voľného mena, úprava kategórie v tabuľke
+- Kontrola vstupov na strane servera aj klienta (vlastný validátor `public/js/validation.js`), ochrana CSRF
 - Responzívny dizajn pre mobilné aj desktopové zariadenia
 
-Rozširujúca funkcionalita:
-- Automatické vygenerovanie a export nákupného zoznamu (napr. do PDF alebo TXT)
-- Napojenie na externé API pre automatické doťahovanie nutričných hodnôt surovín
-- Úprava množstva ingrediencií priamo v tabuľke bez opätovného načítania stránky
-- Pokročilá klientska validácia formulárov využívajúca JavaScript framework
+Možné rozšírenia do budúcnosti:
+- Globálny katalóg ingrediencií s nutričnými hodnotami na jednotku a automatický výpočet kalórií receptu
+- Napojenie na externé API pre doťahovanie nutričných hodnôt surovín
+- Export nákupného zoznamu do PDF
 
 ## Spustenie
 1. V priečinku `MojeVaiicko/docker` spusti `docker compose up -d`.
@@ -118,7 +133,7 @@ Všetky heslá sú len testovacie. V databáze sú uložené výhradne ako bcryp
 
 | Prihlasovacie meno | Heslo              | Rola                             | Na čo sa hodí pri testovaní |
 |--------------------|--------------------|----------------------------------|-----------------------------|
-| `admin`            | `admin123`         | Administrátor (`admin`)          | Stránka Správa, úprava a mazanie ľubovoľného receptu a hodnotenia, zmena rolí a mazanie používateľov |
+| `admin`            | `admin123`         | Administrátor (`admin`)          | Stránka Správa, kategórie receptov, úprava a mazanie ľubovoľného receptu a hodnotenia, zmena rolí a mazanie používateľov |
 | `martina`          | `martina123`       | Registrovaný používateľ (`user`) | Má 2 vlastné recepty, 5 obľúbených, naplánovaný týždeň 7. – 13. 12. 2026 a 2 vlastné hodnotenia |
 | `jakub`            | `jakub123`         | Registrovaný používateľ (`user`) | Druhý bežný používateľ – overenie, že nemôže meniť Martinine recepty a hodnotenia |
 | `smartrecipe`      | `smartrecipe-team` | Registrovaný používateľ (`user`) | Autor ukážkových receptov („Od tímu SmartRecipe“) |
@@ -150,7 +165,7 @@ Neprihlásený návštevník (rola *Hosť*) nepotrebuje účet. Nový účet s r
 | Úprava / zmazanie receptu | – | len vlastného | ✔ všetkých |
 | Pridanie hodnotenia (raz na recept, autor = prihlásený účet) | – | ✔ | ✔ |
 | Úprava / zmazanie hodnotenia | – | len vlastného | ✔ všetkých |
-| Správa (`?c=admin`) – používatelia, roly, všetky recepty | – | – | ✔ |
+| Správa (`?c=admin`) – používatelia, roly, kategórie, všetky recepty | – | – | ✔ |
 
 ## AJAX volania
 - **Obľúbené** – srdiečko na karte a tlačidlo „Uložiť recept“ (`favorite.toggle`, JSON odpoveď).
@@ -159,13 +174,4 @@ Neprihlásený návštevník (rola *Hosť*) nepotrebuje účet. Nový účet s r
 - **Môj plán** – pridanie a odstránenie jedla (`plan.add`, `plan.remove`) a následné načítanie prepočítaného
   plánu a nákupného zoznamu.
 - **Registrácia** – priebežná kontrola, či je používateľské meno voľné (`auth.checkUsername`).
-
-## Obrazovky
-- **Recepty** (`?c=recipe`) – vyhľadávanie, filtre (kategória, stravovanie, čas), triedenie, stránkovanie, obľúbené (AJAX).
-- **Detail receptu** (`?c=recipe&a=show&id=1`) – prepočet porcií, nutričné hodnoty, postup, pridanie do plánu, tlač a zdieľanie.
-- **Môj plán** (`?c=plan`) – týždeň × raňajky / obed / večera, počet osôb, automatický nákupný zoznam (zlúčené suroviny, export do TXT, tlač).
-- **Obľúbené** (`?c=favorite`) – rovnaký zoznam ako Recepty, len uložené recepty.
-- **Moje recepty** (`?c=recipe&a=mine`) – vlastné recepty s úpravou a mazaním; formulár s dynamickými ingredienciami, krokmi a fotkou.
-- **Hodnotenia** (`?c=review`) – zoznam hodnotení, pridanie / úprava / zmazanie vlastného hodnotenia.
-- **Správa** (`?c=admin`) – len pre administrátora: prehľad používateľov a ich rolí, všetky recepty.
-- **Prihlásenie / Registrácia** (`?c=auth&a=login`, `?c=auth&a=register`).
+- **Správa kategórií** – premenovanie kategórie priamo v tabuľke (`admin.categorySave`, in-place editing).

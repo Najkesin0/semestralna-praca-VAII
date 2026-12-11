@@ -7,7 +7,7 @@
  * @var \App\Models\Recipe[] $recipes
  * @var int $total
  * @var int $pageCount
- * @var array<string, int> $categoryCounts
+ * @var array<int, int> $categoryCounts  (kľúč = ID kategórie, 0 = všetky)
  * @var array<int, true> $favoriteIds
  * @var array<int, true> $plannedIds
  * @var \Framework\Support\LinkGenerator $link
@@ -21,6 +21,7 @@
  */
 
 use App\Helpers\Ui;
+use App\Models\Category;
 use App\Services\RecipeQuery;
 
 [$controllerName, $actionName] = explode('.', $route);
@@ -48,7 +49,7 @@ $ownerActions = $ownerActions ?? false;
 
     <div class="listing-layout">
         <?php // skryté pole je vnútri časti, ktorú AJAX vymieňa – vždy zodpovedá aktuálnej kategórii ?>
-        <?php if ($query->category !== ''): ?>
+        <?php if ($query->category > 0): ?>
             <input type="hidden" name="category" form="recipe-filters" value="<?= e($query->category) ?>">
         <?php endif; ?>
         <aside class="filters" aria-label="Filtre">
@@ -60,7 +61,10 @@ $ownerActions = $ownerActions ?? false;
             <h3 class="filters-label">Kategórie</h3>
             <ul class="category-list">
                 <?php
-                $categories = ['' => 'Všetky recepty'] + Ui::CATEGORY_LABELS;
+                $categories = [0 => 'Všetky recepty'];
+                foreach (Category::ordered() as $category) {
+                    $categories[$category->getId()] = $category->getName();
+                }
                 foreach ($categories as $value => $label):
                     $isActive = $query->category === $value;
                     $url = $link->url($route, $query->params(['category' => $value ?: null, 'page' => null]));

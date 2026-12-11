@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initServingsStepper();
     initPlanPicker();
     initPlanAjax();
+    initAjaxForms();
     initShoppingList(document.querySelector('[data-shopping]'));
     initRecipeForm();
 });
@@ -363,6 +364,46 @@ function initPlanPicker() {
             form.submit(); // záložné riešenie bez AJAX-u
         } finally {
             submit.disabled = false;
+        }
+    });
+}
+
+/* ---------------------------------------------------------------- úprava priamo v tabuľke (AJAX) */
+
+/**
+ * Formulár s atribútom data-ajax-form sa odošle bez obnovenia stránky (napr. premenovanie kategórie v Správe).
+ * Server vráti JSON {ok, message, name}.
+ */
+function initAjaxForms() {
+    document.addEventListener('submit', async event => {
+        const form = event.target.closest('form[data-ajax-form]');
+        if (!form) return;
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+            const data = await postForm(form);
+            const input = form.querySelector('input[name="name"]');
+            if (data.ok && input && data.name) {
+                input.value = data.name;
+                input.defaultValue = data.name;
+            }
+            form.classList.toggle('is-saved', data.ok);
+            input?.classList.toggle('is-invalid', !data.ok);
+            showToast(data.message);
+        } catch (e) {
+            form.submit();
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    // tlačidlo uloženia zvýrazníme, až keď sa hodnota zmení
+    document.addEventListener('input', event => {
+        const form = event.target.closest('form[data-ajax-form]');
+        if (form) {
+            form.classList.toggle('is-dirty', event.target.value !== event.target.defaultValue);
+            form.classList.remove('is-saved');
         }
     });
 }
