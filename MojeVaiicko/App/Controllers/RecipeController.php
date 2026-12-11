@@ -31,7 +31,7 @@ class RecipeController extends AppController
      *  - edit, delete          … len autor receptu alebo administrátor
      *  - save, delete          … len metódou POST
      */
-    public function authorize(Request $request, string $action): bool
+    protected function authorizeAction(Request $request, string $action): bool
     {
         switch ($action) {
             case 'index':

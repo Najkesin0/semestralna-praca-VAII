@@ -27,6 +27,7 @@ $dietTags = $recipe->getDietTags();
 
         <?php if ($user->isLoggedIn()): ?>
             <form method="post" action="<?= $link->url('favorite.toggle') ?>" class="fav-form" data-favorite-form>
+                <?= \App\Core\Csrf::field() ?>
                 <input type="hidden" name="recipe_id" value="<?= $recipe->getId() ?>">
                 <input type="hidden" name="return" value="<?= e($returnUrl) ?>">
                 <button type="submit" class="fav-btn <?= $isFavorite ? 'is-active' : '' ?>"
@@ -67,6 +68,7 @@ $dietTags = $recipe->getDietTags();
                 </a>
                 <form method="post" action="<?= $link->url('recipe.delete') ?>"
                       data-confirm="Naozaj chceš zmazať recept „<?= e($recipe->getTitle()) ?>“? Odstráni sa aj z plánov, obľúbených a zmažú sa jeho hodnotenia.">
+                    <?= \App\Core\Csrf::field() ?>
                     <input type="hidden" name="id" value="<?= $recipe->getId() ?>">
                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash3"></i> Zmazať</button>
                 </form>

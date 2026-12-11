@@ -19,6 +19,7 @@ Ui::setTitle('Prihlásenie');
     <?php endif; ?>
 
     <form method="post" action="<?= $link->url('auth.login') ?>" data-validate>
+        <?= \App\Core\Csrf::field() ?>
         <div class="mb-3">
             <label for="username" class="form-label">Používateľské meno</label>
             <input name="username" type="text" id="username" class="form-control" value="<?= e($username ?? '') ?>"

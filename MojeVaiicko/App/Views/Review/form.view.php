@@ -25,11 +25,12 @@ $currentRating = (int)($review->getRating() ?? 5);
     <div class="page-head">
         <div>
             <h1><?= $isEdit ? 'Upraviť hodnotenie' : 'Ohodnoť recept' ?></h1>
-            <p>Hodnotenie sa zobrazí pod menom <strong><?= e($isEdit ? $review->getAuthor() : $user->getName()) ?></strong>.</p>
+            <p>Hodnotenie sa zobrazí pod menom <strong><?= e($isEdit ? $review->getAuthorName() : $user->getName()) ?></strong>.</p>
         </div>
     </div>
 
     <form action="<?= $link->url('review.save') ?>" method="post" class="card-box" novalidate data-validate>
+        <?= \App\Core\Csrf::field() ?>
         <?php if ($isEdit): ?>
             <input type="hidden" name="id" value="<?= $review->getId() ?>">
         <?php endif; ?>

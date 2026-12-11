@@ -20,7 +20,7 @@ use Framework\Http\Responses\Response;
  */
 class ReviewController extends AppController
 {
-    public function authorize(Request $request, string $action): bool
+    protected function authorizeAction(Request $request, string $action): bool
     {
         switch ($action) {
             case 'index':
@@ -121,7 +121,7 @@ class ReviewController extends AppController
         // Nové hodnotenie patrí prihlásenému používateľovi; pri úprave sa autor nemení (ani keď upravuje admin)
         if (!$id) {
             $review->setUserId($this->userId());
-            $review->setAuthor($this->user->getName());
+            $review->setAuthor(null); // meno autora sa berie z tabuľky users cez user_id
             $review->setCreatedAt(date('Y-m-d H:i:s'));
         }
         if ($recipe !== null) {

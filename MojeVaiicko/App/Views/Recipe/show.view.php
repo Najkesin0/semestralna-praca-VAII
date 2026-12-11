@@ -76,6 +76,7 @@ $isTeam = $author !== null && $author->getUsername() === 'smartrecipe';
                         <i class="bi bi-calendar-plus"></i> Pridať do plánu
                     </button>
                     <form method="post" action="<?= $link->url('favorite.toggle') ?>" data-favorite-form data-favorite-labels="Uložiť recept|Uložené">
+                        <?= \App\Core\Csrf::field() ?>
                         <input type="hidden" name="recipe_id" value="<?= $recipe->getId() ?>">
                         <input type="hidden" name="return" value="<?= e($selfUrl) ?>">
                         <button type="submit" class="btn btn-light-outline save-btn <?= $isFavorite ? 'is-active' : '' ?>"
@@ -192,6 +193,7 @@ $isTeam = $author !== null && $author->getUsername() === 'smartrecipe';
     <div class="modal fade" id="addToPlan" tabindex="-1" aria-labelledby="addToPlanTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <form class="modal-content" method="post" action="<?= $link->url('plan.add') ?>" data-validate novalidate>
+                <?= \App\Core\Csrf::field() ?>
                 <input type="hidden" name="recipe_id" value="<?= $recipe->getId() ?>">
                 <input type="hidden" name="return" value="<?= e($selfUrl) ?>">
                 <div class="modal-header">

@@ -18,6 +18,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
     <p class="auth-lead">Ukladaj si obľúbené recepty, plánuj týždeň a zdieľaj vlastné recepty.</p>
 
     <form method="post" action="<?= $link->url('auth.register') ?>" novalidate data-validate>
+        <?= \App\Core\Csrf::field() ?>
         <div class="mb-3">
             <label for="name" class="form-label">Meno a priezvisko</label>
             <input name="name" type="text" id="name" class="form-control<?= $invalid('name') ?>" minlength="2" maxlength="100"

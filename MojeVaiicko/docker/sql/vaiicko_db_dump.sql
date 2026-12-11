@@ -286,7 +286,7 @@ CREATE TABLE `reviews` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `recipe_id` int(11) NOT NULL,
   `user_id` int(11) DEFAULT NULL,
-  `author` varchar(100) NOT NULL,
+  `author` varchar(100) DEFAULT NULL COMMENT 'meno len pri hodnotení bez účtu (user_id IS NULL)',
   `rating` tinyint(4) NOT NULL,
   `comment` text DEFAULT NULL,
   `created_at` datetime DEFAULT current_timestamp(),
@@ -323,9 +323,9 @@ INSERT INTO `reviews` VALUES (15,8,NULL,'Tomáš',3,'Halušky dobré, bryndze mo
 INSERT INTO `reviews` VALUES (16,11,NULL,'Zuzana',5,'Lávové jadro sa podarilo na prvý pokus.','2026-12-01 20:44:56');
 INSERT INTO `reviews` VALUES (17,12,NULL,'Jana',5,'Celý byt voňal Vianocami.','2026-12-01 20:44:56');
 INSERT INTO `reviews` VALUES (18,13,NULL,'Michal',4,'Hummus lepší ako kupovaný.','2026-12-01 20:44:56');
-INSERT INTO `reviews` VALUES (19,3,2,'Martina Kováčová',5,'Robím ho každý týždeň, citrón tomu dáva šmrnc.','2026-12-01 20:44:56');
-INSERT INTO `reviews` VALUES (20,9,2,'Martina Kováčová',4,'Osviežujúce, nabudúce pridám viac olív.','2026-12-01 20:44:56');
-INSERT INTO `reviews` VALUES (21,1,4,'Jakub Horváth',4,'Rýchly obed po tréningu, len by som dal viac mozzarelly.','2026-12-01 20:44:56');
+INSERT INTO `reviews` VALUES (19,3,2,NULL,5,'Robím ho každý týždeň, citrón tomu dáva šmrnc.','2026-12-01 20:44:56');
+INSERT INTO `reviews` VALUES (20,9,2,NULL,4,'Osviežujúce, nabudúce pridám viac olív.','2026-12-01 20:44:56');
+INSERT INTO `reviews` VALUES (21,1,4,NULL,4,'Rýchly obed po tréningu, len by som dal viac mozzarelly.','2026-12-01 20:44:56');
 /*!40000 ALTER TABLE `reviews` ENABLE KEYS */;
 UNLOCK TABLES;
 

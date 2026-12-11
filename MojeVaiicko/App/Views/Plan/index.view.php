@@ -58,6 +58,7 @@ $userId = $user->getIdentity()->getId();
                 </div>
                 <div class="week-tools">
                     <form method="post" action="<?= $link->url('plan.servings') ?>" class="people-select" data-autosubmit>
+                        <?= \App\Core\Csrf::field() ?>
                         <input type="hidden" name="week" value="<?= $week ?>">
                         <i class="bi bi-people"></i>
                         <label class="visually-hidden" for="peopleSelect">Počet osôb</label>
@@ -77,6 +78,7 @@ $userId = $user->getIdentity()->getId();
                             <a class="dropdown-item" href="<?= $link->url('recipe.index') ?>"><i class="bi bi-search"></i> Hľadať recepty</a>
                             <form method="post" action="<?= $link->url('plan.clear') ?>"
                                   data-confirm="Naozaj chceš vymazať všetky jedlá v tomto týždni?">
+                                <?= \App\Core\Csrf::field() ?>
                                 <input type="hidden" name="week" value="<?= $week ?>">
                                 <button type="submit" class="dropdown-item text-danger" <?= $entries === [] ? 'disabled' : '' ?>>
                                     <i class="bi bi-trash3"></i> Vymazať celý týždeň
@@ -117,6 +119,7 @@ $userId = $user->getIdentity()->getId();
                                             <span><?= $r?->getTotalTime() ?> min · <?= Ui::servings($entry->getServings()) ?></span>
                                         </a>
                                         <form method="post" action="<?= $link->url('plan.remove') ?>" class="plan-item-remove">
+                                            <?= \App\Core\Csrf::field() ?>
                                             <input type="hidden" name="id" value="<?= $entry->getId() ?>">
                                             <button type="submit" aria-label="Odstrániť <?= e($r?->getTitle()) ?> z plánu"
                                                     title="Odstrániť z plánu"><i class="bi bi-x"></i></button>
@@ -221,6 +224,7 @@ $userId = $user->getIdentity()->getId();
 <div class="modal fade" id="planPicker" tabindex="-1" aria-labelledby="planPickerTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
         <form class="modal-content" method="post" action="<?= $link->url('plan.add') ?>" data-plan-picker data-validate novalidate>
+            <?= \App\Core\Csrf::field() ?>
             <input type="hidden" name="return" value="<?= e($planUrl) ?>">
             <div class="modal-header">
                 <h2 class="modal-title" id="planPickerTitle">Pridať jedlo do plánu</h2>

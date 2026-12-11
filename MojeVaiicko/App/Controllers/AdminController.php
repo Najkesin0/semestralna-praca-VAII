@@ -16,7 +16,7 @@ use Framework\Http\Responses\Response;
  */
 class AdminController extends AppController
 {
-    public function authorize(Request $request, string $action): bool
+    protected function authorizeAction(Request $request, string $action): bool
     {
         if (!$this->requireAdmin($request)) {
             return false;
@@ -70,6 +70,11 @@ class AdminController extends AppController
     {
         $target = $this->findOtherUser((int)$request->post('id'));
         $name = $target->getName();
+        // Hodnotenia zmazaného používateľa zostanú – meno uložíme priamo k nim, lebo účet zanikne
+        foreach (Review::getAll('`user_id` = ?', [$target->getId()]) as $review) {
+            $review->setAuthor($name);
+            $review->save();
+        }
         $target->delete();
         $this->flash('Používateľ ' . $name . ' bol zmazaný.');
         return $this->redirect($this->url('admin.index'));

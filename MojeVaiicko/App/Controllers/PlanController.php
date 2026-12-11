@@ -21,7 +21,7 @@ class PlanController extends AppController
      * Plán vidí a mení len jeho vlastník. Všetky zmeny len metódou POST;
      * pri odstránení položky sa navyše overí, že patrí prihlásenému používateľovi.
      */
-    public function authorize(Request $request, string $action): bool
+    protected function authorizeAction(Request $request, string $action): bool
     {
         if (!$this->requireLogin($request)) {
             return false;

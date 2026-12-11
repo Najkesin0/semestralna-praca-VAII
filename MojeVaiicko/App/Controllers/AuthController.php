@@ -20,7 +20,7 @@ class AuthController extends AppController
      * Prihlásenie a registrácia sú prístupné každému (prihláseného presmerujú preč),
      * odhlásenie len prihlásenému používateľovi.
      */
-    public function authorize(Request $request, string $action): bool
+    protected function authorizeAction(Request $request, string $action): bool
     {
         return match ($action) {
             'index', 'login', 'register', 'checkUsername' => true,

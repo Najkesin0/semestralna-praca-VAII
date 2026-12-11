@@ -55,9 +55,26 @@ class Review extends Model
         return $userId !== null && $this->user_id === $userId;
     }
 
+    /**
+     * Stĺpec `author` sa používa len pri hodnoteniach bez používateľského účtu (staršie hodnotenia
+     * alebo hodnotenia zmazaného používateľa). Inak sa meno berie z tabuľky users – nie je uložené dvakrát.
+     */
     public function getAuthor(): ?string
     {
         return $this->author;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user_id !== null ? $this->getOneRelated(User::class, 'user_id') : null;
+    }
+
+    /**
+     * Meno, ktoré sa zobrazí pri hodnotení.
+     */
+    public function getAuthorName(): string
+    {
+        return $this->getUser()?->getName() ?? ($this->author ?: 'Anonymný používateľ');
     }
 
     public function setAuthor(?string $author): void

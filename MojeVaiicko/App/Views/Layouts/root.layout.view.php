@@ -100,6 +100,7 @@ $navItems = [
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form method="post" action="<?= $link->url('auth.logout') ?>" class="m-0">
+                                <?= \App\Core\Csrf::field() ?>
                                 <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Odhlásiť sa</button>
                             </form>
                         </li>

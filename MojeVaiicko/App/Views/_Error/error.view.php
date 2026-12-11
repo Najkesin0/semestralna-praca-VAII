@@ -15,6 +15,9 @@ $code = (int)$exception->getCode();
     404 => ['Stránka sa nenašla', 'Hľadaný recept alebo stránka neexistuje, prípadne bola zmazaná.', 'bi-search'],
     default => ['Niečo sa pokazilo', 'Pri spracovaní požiadavky nastala chyba. Skús to prosím znova o chvíľu.', 'bi-exclamation-triangle'],
 };
+if ($code === 403 && str_starts_with($exception->getMessage(), 'CSRF')) {
+    [$heading, $text, $icon] = ['Platnosť formulára vypršala', 'Z bezpečnostných dôvodov sme požiadavku neprijali. Vráť sa späť, obnov stránku a skús to znova.', 'bi-shield-exclamation'];
+}
 $home = isset($link) ? $link->url('recipe.index') : '?c=recipe';
 $css = isset($link) ? $link->asset('css/style.css') : '/css/style.css';
 ?>
@@ -40,6 +43,7 @@ $css = isset($link) ? $link->asset('css/style.css') : '/css/style.css';
             <a href="<?= e($home) ?>" class="btn btn-brand"><i class="bi bi-house"></i> Na recepty</a>
             <?php if ($code === 403 && isset($user) && $user->isLoggedIn()): ?>
                 <form method="post" action="?c=auth&amp;a=logout" class="m-0">
+                    <?= \App\Core\Csrf::field() ?>
                     <button type="submit" class="btn btn-light-outline">Prihlásiť sa inak</button>
                 </form>
             <?php endif; ?>

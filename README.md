@@ -135,6 +135,11 @@ Neprihlásený návštevník (rola *Hosť*) nepotrebuje účet. Nový účet s r
   prihlásený používateľ bez oprávnenia dostane chybu **403**.
 - Operácie, ktoré menia dáta (uloženie, mazanie, obľúbené, plán, zmena roly, odhlásenie), sú povolené len metódou POST.
 - Rola sa overuje v databáze, takže odobratie práv administrátorom platí okamžite.
+- Všetky POST formuláre obsahujú **CSRF token** (`App\Core\Csrf`), ktorý `AppController::authorize()` overí pri každej
+  POST požiadavke. Formulár podvrhnutý z cudzej stránky skončí chybou 403.
+- Vstupy sa kontrolujú **na serveri** (kontroléry) aj **na klientovi** (`public/js/validation.js` – pravidlá
+  z HTML atribútov `required`, `minlength`, `min`/`max`, `pattern` …, rovnaké ako na serveri).
+- Dotazy do DB idú výhradne cez prepared statements (ochrana pred SQL injection), výstupy sa escapujú cez `e()`.
 
 | Časť / operácia | Hosť | Používateľ (`user`) | Administrátor (`admin`) |
 |---|:-:|:-:|:-:|
@@ -146,6 +151,14 @@ Neprihlásený návštevník (rola *Hosť*) nepotrebuje účet. Nový účet s r
 | Pridanie hodnotenia (raz na recept, autor = prihlásený účet) | – | ✔ | ✔ |
 | Úprava / zmazanie hodnotenia | – | len vlastného | ✔ všetkých |
 | Správa (`?c=admin`) – používatelia, roly, všetky recepty | – | – | ✔ |
+
+## AJAX volania
+- **Obľúbené** – srdiečko na karte a tlačidlo „Uložiť recept“ (`favorite.toggle`, JSON odpoveď).
+- **Filtrovanie, vyhľadávanie a stránkovanie receptov** – Recepty, Obľúbené a Moje recepty sa načítavajú bez
+  obnovenia stránky, adresa sa aktualizuje cez History API (funguje aj tlačidlo Späť).
+- **Môj plán** – pridanie a odstránenie jedla (`plan.add`, `plan.remove`) a následné načítanie prepočítaného
+  plánu a nákupného zoznamu.
+- **Registrácia** – priebežná kontrola, či je používateľské meno voľné (`auth.checkUsername`).
 
 ## Obrazovky
 - **Recepty** (`?c=recipe`) – vyhľadávanie, filtre (kategória, stravovanie, čas), triedenie, stránkovanie, obľúbené (AJAX).

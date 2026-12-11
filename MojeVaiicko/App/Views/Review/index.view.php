@@ -56,9 +56,10 @@ Ui::setTitle('Hodnotenia');
                 ?>
                 <article class="review-card <?= $review->isOwnedBy($currentUserId) ? 'is-mine' : '' ?>">
                     <div class="review-head">
-                        <span class="avatar"><?= e(mb_strtoupper(mb_substr((string)$review->getAuthor(), 0, 1))) ?></span>
+                        <?php $authorName = $review->getAuthorName(); ?>
+                        <span class="avatar"><?= e(mb_strtoupper(mb_substr($authorName, 0, 1))) ?></span>
                         <div>
-                            <strong><?= e($review->getAuthor()) ?></strong>
+                            <strong><?= e($authorName) ?></strong>
                             <?php if ($review->isOwnedBy($currentUserId)): ?><span class="tag tag-green ms-1">Tvoje</span><?php endif; ?>
                             <small><?= e($review->getCreatedAt() ? date('j. n. Y', strtotime($review->getCreatedAt())) : '') ?>
                                 <?php if ($reviewRecipe): ?>
@@ -77,6 +78,7 @@ Ui::setTitle('Hodnotenia');
                         <div class="review-actions">
                             <a href="<?= $link->url('review.edit', ['id' => $review->getId()]) ?>" class="btn btn-outline-brand btn-sm"><i class="bi bi-pencil"></i> Upraviť</a>
                             <form method="post" action="<?= $link->url('review.delete') ?>" data-confirm="Naozaj chceš zmazať toto hodnotenie?">
+                                <?= \App\Core\Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= $review->getId() ?>">
                                 <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash3"></i> Zmazať</button>
                             </form>

@@ -52,6 +52,7 @@ foreach ($users as $u) {
                                 <span class="tag <?= $u->isAdmin() ? 'tag-orange' : 'tag-green' ?>"><?= e(User::ROLES[$u->getRole()]) ?></span>
                             <?php else: ?>
                                 <form method="post" action="<?= $link->url('admin.role') ?>" data-autosubmit class="m-0">
+                                    <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= $u->getId() ?>">
                                     <select name="role" class="form-select form-select-sm" aria-label="Rola používateľa <?= e($u->getName()) ?>">
                                         <?php foreach (User::ROLES as $value => $label): ?>
@@ -67,6 +68,7 @@ foreach ($users as $u) {
                             <?php if (!$isSelf): ?>
                                 <form method="post" action="<?= $link->url('admin.deleteUser') ?>" class="m-0 d-inline"
                                       data-confirm="Naozaj zmazať používateľa <?= e($u->getName()) ?>? Zmažú sa aj jeho recepty, obľúbené a plán.">
+                                    <?= \App\Core\Csrf::field() ?>
                                     <input type="hidden" name="id" value="<?= $u->getId() ?>">
                                     <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash3"></i> Zmazať</button>
                                 </form>
@@ -97,6 +99,7 @@ foreach ($users as $u) {
                             <a href="<?= $link->url('recipe.edit', ['id' => $r->getId()]) ?>" class="btn btn-outline-brand btn-sm"><i class="bi bi-pencil"></i> Upraviť</a>
                             <form method="post" action="<?= $link->url('recipe.delete') ?>" class="m-0 d-inline"
                                   data-confirm="Naozaj zmazať recept „<?= e($r->getTitle()) ?>“?">
+                                <?= \App\Core\Csrf::field() ?>
                                 <input type="hidden" name="id" value="<?= $r->getId() ?>">
                                 <input type="hidden" name="return" value="<?= e($link->url('admin.index')) ?>">
                                 <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash3"></i> Zmazať</button>

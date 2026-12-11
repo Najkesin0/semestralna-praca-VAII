@@ -43,6 +43,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
     <?php endif; ?>
 
     <form method="post" action="<?= $link->url('recipe.save') ?>" enctype="multipart/form-data" class="recipe-form" novalidate data-recipe-form data-validate data-validate-extra="recipe">
+        <?= \App\Core\Csrf::field() ?>
         <?php if ($isEdit): ?>
             <input type="hidden" name="id" value="<?= $recipe->getId() ?>">
         <?php endif; ?>

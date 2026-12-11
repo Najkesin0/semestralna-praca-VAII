@@ -19,7 +19,7 @@ class FavoriteController extends AppController
      * Obľúbené má každý prihlásený používateľ len svoje (dotazy sú vždy obmedzené na jeho user_id).
      * Zmena (toggle) je povolená len metódou POST.
      */
-    public function authorize(Request $request, string $action): bool
+    protected function authorizeAction(Request $request, string $action): bool
     {
         return match ($action) {
             'index' => $this->requireLogin($request),
