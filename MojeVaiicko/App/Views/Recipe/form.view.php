@@ -42,7 +42,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
         </div>
     <?php endif; ?>
 
-    <form method="post" action="<?= $link->url('recipe.save') ?>" enctype="multipart/form-data" class="recipe-form" novalidate data-recipe-form>
+    <form method="post" action="<?= $link->url('recipe.save') ?>" enctype="multipart/form-data" class="recipe-form" novalidate data-recipe-form data-validate data-validate-extra="recipe">
         <?php if ($isEdit): ?>
             <input type="hidden" name="id" value="<?= $recipe->getId() ?>">
         <?php endif; ?>
@@ -102,7 +102,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
                     <div class="dyn-list" data-dyn-list="ingredients">
                         <?php foreach ($ingredients as $i => $row): ?>
                             <div class="dyn-row ing-row-grid" data-dyn-row>
-                                <input type="text" inputmode="decimal" class="form-control" name="ingredients[<?= $i ?>][amount]"
+                                <input type="text" inputmode="decimal" data-decimal class="form-control" name="ingredients[<?= $i ?>][amount]"
                                        value="<?= e($row['amount']) ?>" placeholder="200" aria-label="Množstvo">
                                 <input type="text" class="form-control" name="ingredients[<?= $i ?>][unit]" list="unitOptions"
                                        value="<?= e($row['unit']) ?>" placeholder="g" maxlength="20" aria-label="Jednotka">
@@ -163,7 +163,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
                             <div class="image-drop-empty"><i class="bi bi-image"></i><span>Zatiaľ bez fotky</span></div>
                         <?php endif; ?>
                     </div>
-                    <input type="file" name="image" id="image" class="form-control mt-2<?= $invalid('image') ?>" accept="image/jpeg,image/png,image/webp">
+                    <input type="file" name="image" id="image" class="form-control mt-2<?= $invalid('image') ?>" accept="image/jpeg,image/png,image/webp" data-max-size="5242880">
                     <p class="form-text">JPG, PNG alebo WEBP do 5 MB. Najlepšie na šírku.</p>
                     <?= $err('image') ?>
                     <?php if ($imageUrl): ?>
@@ -187,7 +187,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
                     </div>
                     <?= $err('time') ?>
                     <label for="servings" class="form-label mt-2">Počet porcií</label>
-                    <input type="number" id="servings" name="servings" min="1" max="20" class="form-control<?= $invalid('servings') ?>"
+                    <input type="number" id="servings" name="servings" min="1" max="20" required class="form-control<?= $invalid('servings') ?>"
                            value="<?= e($recipe->getServings()) ?>">
                     <?= $err('servings') ?>
                 </section>
@@ -197,7 +197,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
                     <div class="row g-2">
                         <div class="col-6">
                             <label for="calories" class="form-label">Kalórie (kcal) *</label>
-                            <input type="number" id="calories" name="calories" min="1" max="5000" class="form-control<?= $invalid('nutrition') ?>"
+                            <input type="number" id="calories" name="calories" min="1" max="5000" required class="form-control<?= $invalid('nutrition') ?>"
                                    value="<?= e($recipe->getCalories()) ?>">
                         </div>
                         <div class="col-6">
@@ -237,7 +237,7 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
 
     <template id="tpl-ingredients">
         <div class="dyn-row ing-row-grid" data-dyn-row>
-            <input type="text" inputmode="decimal" class="form-control" name="ingredients[__i__][amount]" placeholder="200" aria-label="Množstvo">
+            <input type="text" inputmode="decimal" data-decimal class="form-control" name="ingredients[__i__][amount]" placeholder="200" aria-label="Množstvo">
             <input type="text" class="form-control" name="ingredients[__i__][unit]" list="unitOptions" placeholder="g" maxlength="20" aria-label="Jednotka">
             <input type="text" class="form-control" name="ingredients[__i__][name]" placeholder="surovina" maxlength="120" aria-label="Surovina">
             <select class="form-select" name="ingredients[__i__][shop_category]" aria-label="Sekcia v nákupnom zozname">

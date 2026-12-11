@@ -13,6 +13,9 @@ use Framework\Http\Responses\Response;
  */
 class AuthController extends AppController
 {
+    /** Rovnaké pravidlo používa aj klient (atribút pattern vo formulári registrácie) */
+    private const USERNAME_PATTERN = '/^[a-zA-Z0-9._-]{3,50}$/';
+
     /**
      * Prihlásenie a registrácia sú prístupné každému (prihláseného presmerujú preč),
      * odhlásenie len prihlásenému používateľovi.
@@ -20,7 +23,7 @@ class AuthController extends AppController
     public function authorize(Request $request, string $action): bool
     {
         return match ($action) {
-            'index', 'login', 'register' => true,
+            'index', 'login', 'register', 'checkUsername' => true,
             'logout' => $this->user->isLoggedIn(),
             default => false,
         };
@@ -68,7 +71,7 @@ class AuthController extends AppController
             if (mb_strlen($values['name']) < 2 || mb_strlen($values['name']) > 100) {
                 $errors['name'] = 'Zadaj meno (2 – 100 znakov).';
             }
-            if (!preg_match('/^[a-zA-Z0-9._-]{3,50}$/', $values['username'])) {
+            if (!preg_match(self::USERNAME_PATTERN, $values['username'])) {
                 $errors['username'] = 'Používateľské meno môže obsahovať len písmená bez diakritiky, čísla a . _ - (3 – 50 znakov).';
             } elseif (User::findByUsername($values['username']) !== null) {
                 $errors['username'] = 'Toto používateľské meno je už obsadené.';
@@ -96,6 +99,25 @@ class AuthController extends AppController
         }
 
         return $this->html(compact('errors', 'values'));
+    }
+
+    /**
+     * AJAX: overí, či je používateľské meno platné a voľné (používa formulár registrácie).
+     * URL: ?c=auth&a=checkUsername&username=…   Odpoveď: {"valid": bool, "available": bool, "message": string}
+     */
+    public function checkUsername(Request $request): Response
+    {
+        $username = trim((string)$request->get('username'));
+        if (!preg_match(self::USERNAME_PATTERN, $username)) {
+            return $this->json(['valid' => false, 'available' => false,
+                'message' => 'Použi 3 – 50 znakov: písmená bez diakritiky, číslice a . _ -']);
+        }
+        $available = User::findByUsername($username) === null;
+        return $this->json([
+            'valid' => true,
+            'available' => $available,
+            'message' => $available ? 'Meno je voľné.' : 'Toto používateľské meno je už obsadené.',
+        ]);
     }
 
     public function logout(Request $request): Response

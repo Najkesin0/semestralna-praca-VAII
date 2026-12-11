@@ -220,7 +220,7 @@ $userId = $user->getIdentity()->getId();
 <!-- Výber receptu do plánu -->
 <div class="modal fade" id="planPicker" tabindex="-1" aria-labelledby="planPickerTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-        <form class="modal-content" method="post" action="<?= $link->url('plan.add') ?>" data-plan-picker>
+        <form class="modal-content" method="post" action="<?= $link->url('plan.add') ?>" data-plan-picker data-validate novalidate>
             <input type="hidden" name="return" value="<?= e($planUrl) ?>">
             <div class="modal-header">
                 <h2 class="modal-title" id="planPickerTitle">Pridať jedlo do plánu</h2>
@@ -230,7 +230,7 @@ $userId = $user->getIdentity()->getId();
                 <div class="picker-controls">
                     <div>
                         <label class="form-label" for="pickerDate">Deň</label>
-                        <select class="form-select" id="pickerDate" name="date">
+                        <select class="form-select" id="pickerDate" name="date" required>
                             <?php foreach (array_keys($grid) as $date): ?>
                                 <?php $d = new DateTimeImmutable($date); ?>
                                 <option value="<?= $date ?>"><?= Ui::dayName($d) ?>, <?= $d->format('j. n.') ?></option>
@@ -250,7 +250,7 @@ $userId = $user->getIdentity()->getId();
                     </div>
                     <div class="picker-servings">
                         <label class="form-label" for="pickerServings">Porcie</label>
-                        <input type="number" class="form-control" id="pickerServings" name="servings" min="1" max="20" value="<?= $planServings ?>">
+                        <input type="number" class="form-control" id="pickerServings" name="servings" min="1" max="20" required value="<?= $planServings ?>">
                     </div>
                 </div>
 

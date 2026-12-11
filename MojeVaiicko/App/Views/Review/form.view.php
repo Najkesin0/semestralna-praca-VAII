@@ -29,7 +29,7 @@ $currentRating = (int)($review->getRating() ?? 5);
         </div>
     </div>
 
-    <form action="<?= $link->url('review.save') ?>" method="post" class="card-box" novalidate>
+    <form action="<?= $link->url('review.save') ?>" method="post" class="card-box" novalidate data-validate>
         <?php if ($isEdit): ?>
             <input type="hidden" name="id" value="<?= $review->getId() ?>">
         <?php endif; ?>
@@ -51,7 +51,7 @@ $currentRating = (int)($review->getRating() ?? 5);
             <span class="form-label d-block">Hodnotenie</span>
             <div class="star-input" role="radiogroup" aria-label="Počet hviezdičiek">
                 <?php for ($i = 5; $i >= 1; $i--): ?>
-                    <input type="radio" id="rating<?= $i ?>" name="rating" value="<?= $i ?>" <?= $currentRating === $i ? 'checked' : '' ?>>
+                    <input type="radio" id="rating<?= $i ?>" name="rating" value="<?= $i ?>" required <?= $currentRating === $i ? 'checked' : '' ?>>
                     <label for="rating<?= $i ?>" title="<?= $i ?> z 5"><i class="bi bi-star-fill"></i></label>
                 <?php endfor; ?>
             </div>
@@ -61,7 +61,7 @@ $currentRating = (int)($review->getRating() ?? 5);
         <div class="mb-3">
             <label for="comment" class="form-label">Komentár <span class="text-muted fw-normal">(nepovinný)</span></label>
             <textarea id="comment" name="comment" class="form-control<?= isset($errors['comment']) ? ' is-invalid' : '' ?>"
-                      rows="4" maxlength="2000" placeholder="Ako ti recept chutil? Čo by si zmenil(a)?"><?= e($review->getComment() ?? '') ?></textarea>
+                      rows="4" maxlength="2000" data-counter placeholder="Ako ti recept chutil? Čo by si zmenil(a)?"><?= e($review->getComment() ?? '') ?></textarea>
             <?= $err('comment') ?>
         </div>
 

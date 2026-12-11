@@ -17,17 +17,20 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
     <h1>Vytvor si účet</h1>
     <p class="auth-lead">Ukladaj si obľúbené recepty, plánuj týždeň a zdieľaj vlastné recepty.</p>
 
-    <form method="post" action="<?= $link->url('auth.register') ?>" novalidate>
+    <form method="post" action="<?= $link->url('auth.register') ?>" novalidate data-validate>
         <div class="mb-3">
             <label for="name" class="form-label">Meno a priezvisko</label>
-            <input name="name" type="text" id="name" class="form-control<?= $invalid('name') ?>" maxlength="100"
+            <input name="name" type="text" id="name" class="form-control<?= $invalid('name') ?>" minlength="2" maxlength="100"
                    value="<?= e($values['name']) ?>" autocomplete="name" required autofocus>
             <?= $err('name') ?>
         </div>
         <div class="mb-3">
             <label for="username" class="form-label">Používateľské meno</label>
             <input name="username" type="text" id="username" class="form-control<?= $invalid('username') ?>" maxlength="50"
-                   value="<?= e($values['username']) ?>" autocomplete="username" required>
+                   value="<?= e($values['username']) ?>" autocomplete="username" required
+                   pattern="[a-zA-Z0-9._\-]{3,50}"
+                   data-msg-pattern="Použi 3 – 50 znakov: písmená bez diakritiky, číslice a . _ -"
+                   data-username-check="<?= $link->url('auth.checkUsername') ?>">
             <?= $err('username') ?>
         </div>
         <div class="mb-3">
@@ -39,7 +42,8 @@ $invalid = fn(string $key) => isset($errors[$key]) ? ' is-invalid' : '';
         <div class="mb-3">
             <label for="password_again" class="form-label">Heslo znova</label>
             <input name="password_again" type="password" id="password_again" class="form-control<?= $invalid('password_again') ?>"
-                   autocomplete="new-password" required>
+                   autocomplete="new-password" required
+                   data-match="#password" data-msg-match="Heslá sa nezhodujú.">
             <?= $err('password_again') ?>
         </div>
         <button class="btn btn-brand w-100" type="submit">Vytvoriť účet</button>

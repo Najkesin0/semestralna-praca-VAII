@@ -53,6 +53,7 @@ $navItems = [
     <?php // ?v=… podľa času poslednej zmeny súboru – prehliadač tak nikdy nepoužije starú verziu z cache
     $assetVersion = fn(string $file) => (string)@filemtime(dirname(__DIR__, 3) . '/public/' . $file); ?>
     <link rel="stylesheet" href="<?= $link->asset('css/style.css') ?>?v=<?= $assetVersion('css/style.css') ?>">
+    <script src="<?= $link->asset('js/validation.js') ?>?v=<?= $assetVersion('js/validation.js') ?>" defer></script>
     <script src="<?= $link->asset('js/script.js') ?>?v=<?= $assetVersion('js/script.js') ?>" defer></script>
 </head>
 <body>

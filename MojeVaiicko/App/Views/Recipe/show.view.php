@@ -191,7 +191,7 @@ $isTeam = $author !== null && $author->getUsername() === 'smartrecipe';
 <?php if ($user->isLoggedIn()): ?>
     <div class="modal fade" id="addToPlan" tabindex="-1" aria-labelledby="addToPlanTitle" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <form class="modal-content" method="post" action="<?= $link->url('plan.add') ?>">
+            <form class="modal-content" method="post" action="<?= $link->url('plan.add') ?>" data-validate novalidate>
                 <input type="hidden" name="recipe_id" value="<?= $recipe->getId() ?>">
                 <input type="hidden" name="return" value="<?= e($selfUrl) ?>">
                 <div class="modal-header">
@@ -202,7 +202,7 @@ $isTeam = $author !== null && $author->getUsername() === 'smartrecipe';
                     <p class="modal-recipe"><?= Ui::recipeImage($recipe, $link, 'thumb') ?> <strong><?= e($recipe->getTitle()) ?></strong></p>
 
                     <label class="form-label" for="planDate">Deň</label>
-                    <select class="form-select" id="planDate" name="date">
+                    <select class="form-select" id="planDate" name="date" required>
                         <?php $day = new DateTimeImmutable('today'); ?>
                         <?php for ($i = 0; $i < 14; $i++, $day = $day->modify('+1 day')): ?>
                             <option value="<?= $day->format('Y-m-d') ?>">
@@ -222,7 +222,7 @@ $isTeam = $author !== null && $author->getUsername() === 'smartrecipe';
                     </div>
 
                     <label class="form-label mt-3" for="planServings">Počet porcií</label>
-                    <input type="number" class="form-control" id="planServings" name="servings" min="1" max="20"
+                    <input type="number" class="form-control" id="planServings" name="servings" min="1" max="20" required
                            value="<?= $planServings ?>" data-servings-input>
                     <p class="form-text">Ak už máš na daný deň a jedlo niečo naplánované, nahradí sa týmto receptom.</p>
                 </div>

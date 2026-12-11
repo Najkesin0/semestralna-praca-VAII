@@ -18,7 +18,7 @@ Ui::setTitle('Prihlásenie');
         <div class="flash flash-danger" role="alert"><i class="bi bi-exclamation-circle"></i> <span><?= e($message) ?></span></div>
     <?php endif; ?>
 
-    <form method="post" action="<?= $link->url('auth.login') ?>">
+    <form method="post" action="<?= $link->url('auth.login') ?>" data-validate>
         <div class="mb-3">
             <label for="username" class="form-label">Používateľské meno</label>
             <input name="username" type="text" id="username" class="form-control" value="<?= e($username ?? '') ?>"

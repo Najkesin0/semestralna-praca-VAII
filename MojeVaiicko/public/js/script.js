@@ -593,12 +593,8 @@ function initRecipeForm() {
     const preview = form.querySelector('[data-image-preview]');
     fileInput?.addEventListener('change', () => {
         const file = fileInput.files[0];
-        if (!file) return;
-        if (file.size > 5 * 1024 * 1024) {
-            showToast('Fotka môže mať najviac 5 MB');
-            fileInput.value = '';
-            return;
-        }
+        // veľkosť a typ kontroluje validation.js – náhľad ukážeme len pre platný obrázok
+        if (!file || !file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return;
         const img = document.createElement('img');
         img.alt = 'Náhľad fotky';
         img.src = URL.createObjectURL(file);
@@ -612,15 +608,5 @@ function initRecipeForm() {
         if (vegan.checked) vegetarian.checked = true;
     });
 
-    // Jednoduchá kontrola povinných polí pred odoslaním (server kontroluje znova)
-    form.addEventListener('submit', event => {
-        const missing = [...form.querySelectorAll('[required]')].filter(el => !el.value.trim());
-        if (missing.length) {
-            event.preventDefault();
-            missing.forEach(el => el.classList.add('is-invalid'));
-            missing[0].focus();
-            showToast('Vyplň povinné polia označené hviezdičkou');
-        }
-    });
-    form.querySelectorAll('[required]').forEach(el => el.addEventListener('input', () => el.classList.remove('is-invalid')));
+    // Kontrolu vstupov pred odoslaním rieši public/js/validation.js (atribút data-validate na formulári)
 }
